@@ -143,6 +143,9 @@ function doPost(e) {
     if (b.action === 'guest') return 回應_(來賓報名_(b));
     if (b.action === 'cancel') return 回應_(取消報名_(b));
     if (b.action === 'mine') return 回應_(我的報名_(b));
+    if (b.action === 'pushSub') return 回應_(訂閱推播_(b));
+    if (b.action === 'pushUnsub') return 回應_(取消推播_(b));
+    if (b.action === 'pushTest') return 回應_(測試推播_(b));
     return 回應_({ ok: false, error: '不明的操作' });
   } catch (err) { return 回應_({ ok: false, error: String(err.message || err) }); }
 }
@@ -340,6 +343,8 @@ function onOpen() {
     .addSeparator()
     .addItem('立刻更新網頁資料', '立刻更新網頁資料')
     .addItem('開啟行事曆網頁', '開啟行事曆網頁')
+    .addSeparator()
+    .addItem('授權每日早報通知（第一次使用）', '授權推播')
     .addToUi();
 }
 
@@ -706,4 +711,131 @@ function 設定幹部(f) {
   if (f.on === false) sh.getRange(row, 6).setValue('');
   記錄_('幹部', (x ? '更新幹部 ' : '新增幹部 ') + m.name + (pw ? '，設定密碼' : '') + (f.on === false ? '，停用' : ''));
   return m.name + (pw ? ' 的幹部密碼已設定' : ' 已更新') + (f.on === false ? '（已停用）' : '');
+}
+
+/* ───────── 每日早報通知（第 5 階段；Firebase 雲端訊息 FCM HTTP v1） ─────────
+ * 會員在網頁按「開啟通知」→ 網頁取得通知識別碼 → 存到「推播訂閱」分頁
+ * 發送：用部署者（試用期為匠）的 Google 授權呼叫 FCM，不需要任何私密金鑰
+ * 轉移到公會帳號：改下面的 推播專案，並由公會帳號重新部署、授權 */
+const 推播專案 = 'hcaa-calendar';   // Firebase 專案 ID（公開值）
+const 訂閱欄 = ['識別碼', '會員編號', '姓名', '裝置', '狀態', '訂閱時間', '最後發送', '發送結果'];
+
+function 訂閱表_() {
+  const ss = 試算表_();
+  let sh = ss.getSheetByName('推播訂閱');
+  if (!sh) {
+    sh = ss.insertSheet('推播訂閱');
+    sh.getRange(1, 1, 1, 訂閱欄.length).setValues([訂閱欄]).setFontWeight('bold').setBackground('#F3E9DC');
+    sh.setFrozenRows(1);
+    sh.getRange('B:B').setNumberFormat('@');
+    sh.setColumnWidth(1, 160); sh.setColumnWidth(8, 260);
+  }
+  return sh;
+}
+function 合法識別碼_(t) { return /^[A-Za-z0-9_:\-]{100,500}$/.test(字_(t)); }
+function 找訂閱_(sh, token) {
+  const last = sh.getLastRow();
+  if (last < 2) return -1;
+  const v = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (let i = 0; i < v.length; i++) if (字_(v[i][0]) === token) return i + 2;
+  return -1;
+}
+
+function 訂閱推播_(b) {
+  const token = 字_(b.token);
+  if (!合法識別碼_(token)) return { ok: false, error: '通知識別碼不正確' };
+  const c = CacheService.getScriptCache(), n = Number(c.get('sub_n') || 0);
+  if (n > 120) return { ok: false, error: '目前訂閱的人很多，請 10 分鐘後再試' };
+  c.put('sub_n', String(n + 1), 600);
+  let no = 編號_(b.no), name = '';
+  if (no) {
+    const r = 試算表_().getSheetByName('名冊').getDataRange().getValues().slice(1).find(x => 編號_(x[0]) === no && 字_(x[3]) !== '否');
+    if (r) name = 字_(r[1]); else no = '';
+  }
+  const dev = 字_(b.dev).slice(0, 30);
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const sh = 訂閱表_(), row = 找訂閱_(sh, token);
+    if (row > 0) sh.getRange(row, 2, 1, 5).setValues([[no, name, dev, '訂閱', new Date()]]);
+    else {
+      const r = sh.getLastRow() + 1;
+      sh.getRange(r, 2).setNumberFormat('@');
+      sh.getRange(r, 1, 1, 6).setValues([[token, no, name, dev, '訂閱', new Date()]]);
+    }
+  } finally { lock.releaseLock(); }
+  記錄_('推播訂閱', (name || '未登入會員') + ' 訂閱早報通知（' + dev + '）', name || '網頁');
+  return { ok: true };
+}
+
+function 取消推播_(b) {
+  const token = 字_(b.token);
+  if (!合法識別碼_(token)) return { ok: true };
+  const sh = 訂閱表_(), row = 找訂閱_(sh, token);
+  if (row > 0) sh.getRange(row, 5).setValue('取消');
+  return { ok: true };
+}
+
+/** 會員自己按「傳一則測試通知給我」：只發給這個識別碼，10 分鐘內最多 3 次 */
+function 測試推播_(b) {
+  const token = 字_(b.token);
+  if (!合法識別碼_(token)) return { ok: false, error: '這支裝置還沒訂閱，請先按「開啟通知」' };
+  const sh = 訂閱表_(), row = 找訂閱_(sh, token);
+  if (row < 0 || 字_(sh.getRange(row, 5).getValue()) !== '訂閱') return { ok: false, error: '這支裝置還沒訂閱，請先按「開啟通知」' };
+  const c = CacheService.getScriptCache(), key = 't_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token)).slice(0, 20);
+  const n = Number(c.get(key) || 0);
+  if (n >= 3) return { ok: false, error: '測試太多次了，請 10 分鐘後再試' };
+  c.put(key, String(n + 1), 600);
+  const m = 早報通知內容_(今天_());
+  const r = 發推播_(token, '（測試）' + m.title, m.body);
+  sh.getRange(row, 7, 1, 2).setValues([[new Date(), r.ok ? '成功（測試）' : (r.gone ? '失效：' : '失敗：') + r.error]]);
+  if (r.gone) sh.getRange(row, 5).setValue('失效');
+  return r.ok ? { ok: true } : { ok: false, error: r.gone ? '這支裝置的訂閱已失效，請先「取消訂閱」再重新「開啟通知」' : '通知服務暫時無法傳送，請稍後再試' };
+}
+
+/** 呼叫 FCM 發一則通知；識別碼失效時 gone = true */
+function 發推播_(token, title, body) {
+  if (!推播專案 || 推播專案.indexOf('__') === 0) return { ok: false, error: '通知功能尚未設定' };
+  const msg = { message: { token, notification: { title, body },
+    webpush: { notification: { icon: 網頁網址 + 'icons/icon-192.png', tag: 'hcaa-daily' }, fcm_options: { link: 網頁網址 } } } };
+  const res = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + 推播專案 + '/messages:send', {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(msg), muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'x-goog-user-project': 推播專案 } });
+  const code = res.getResponseCode(), txt = res.getContentText();
+  if (code === 200) return { ok: true };
+  const gone = code === 404 || /UNREGISTERED|not a valid FCM registration token/i.test(txt);
+  return { ok: false, gone, code, error: code + ' ' + txt.replace(/\s+/g, ' ').slice(0, 250) };
+}
+
+/** 通知內容：標題＝日期；內文＝今天、7 天內、快到期（與網頁早報同一套規則） */
+function 早報通知內容_(t) {
+  const d = 讀資料_(), WK = '日一二三四五六';
+  const day = s => new Date(s + 'T12:00:00+08:00');
+  const add = (s, n) => { const x = day(s); x.setDate(x.getDate() + n); return Utilities.formatDate(x, 時區, 'yyyy-MM-dd'); };
+  const md = s => { const x = day(s); return (x.getMonth() + 1) + '/' + x.getDate() + '（' + WK[x.getDay()] + '）'; };
+  const cut = s => s.length > 26 ? s.slice(0, 26) + '…' : s;
+  const ev = d.events.filter(e => !(e.cat === '公文' && (e.date < t || (e.reg_end && e.reg_end < t))));
+  const 可報 = e => e.signup && e.signup.type === 'internal' && e.date >= t && (!e.reg_end || e.reg_end >= t);
+  const today = ev.filter(e => e.date === t);
+  const week = ev.filter(e => e.date > t && e.date <= add(t, 7) && !e.due);
+  const dead = ev.filter(e => (e.due && e.date >= t && e.date <= add(t, 7)) || (可報(e) && e.reg_end && e.reg_end <= add(t, 7)));
+  const hol = (d.holidays || []).filter(h => h.d === t).map(h => h.n);
+  const L = [];
+  if (hol.length) L.push('今天是' + hol.join('、'));
+  L.push('今天：' + (today.length ? today.slice(0, 3).map(e => (e.time ? e.time + ' ' : '') + cut(e.title)).join('；') + (today.length > 3 ? ' 等 ' + today.length + ' 項' : '') : '沒有排定的活動'));
+  if (week.length) L.push('7 天內 ' + week.length + ' 項，最近：' + md(week[0].date) + ' ' + cut(week[0].title));
+  if (dead.length) L.push('快到期：' + dead.slice(0, 2).map(e => md(e.due ? e.date : e.reg_end) + ' ' + cut(e.due ? e.title : '報名截止 ' + e.title)).join('；'));
+  return { title: '公會每日早報 ' + md(t), body: L.join('\n') };
+}
+
+/** 選單「授權每日早報通知」：第一次使用時讓部署者授權，並用「只驗證不發送」確認通知服務連得上 */
+function 授權推播() {
+  const res = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + 推播專案 + '/messages:send', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ validate_only: true, message: { topic: 'hcaa-check', notification: { title: '檢查', body: '檢查' } } }),
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'x-goog-user-project': 推播專案 } });
+  const code = res.getResponseCode();
+  const msg = code === 200 ? '授權完成，通知服務連線正常。' : '已授權，但通知服務回應 ' + code + '：' + res.getContentText().slice(0, 300);
+  記錄_('推播訂閱', '授權每日早報通知：' + (code === 200 ? '正常' : code));
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
+  return msg;
 }
