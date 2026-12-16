@@ -829,13 +829,18 @@ function 早報通知內容_(t) {
 
 /** 選單「授權每日早報通知」：第一次使用時讓部署者授權，並用「只驗證不發送」確認通知服務連得上 */
 function 授權推播() {
+  // Google 授權畫面可逐項勾選；這行要求一次取得程式需要的全部權限（沒勾齊會再問一次）
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   const res = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + 推播專案 + '/messages:send', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     payload: JSON.stringify({ validate_only: true, message: { topic: 'hcaa-check', notification: { title: '檢查', body: '檢查' } } }),
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'x-goog-user-project': 推播專案 } });
   const code = res.getResponseCode();
-  const msg = code === 200 ? '授權完成，通知服務連線正常。' : '已授權，但通知服務回應 ' + code + '：' + res.getContentText().slice(0, 300);
-  記錄_('推播訂閱', '授權每日早報通知：' + (code === 200 ? '正常' : code));
+  // 記下這次授權實際拿到的權限（只記權限名稱，不記權杖）
+  let 權限 = '';
+  try { 權限 = (JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + ScriptApp.getOAuthToken(), { muteHttpExceptions: true }).getContentText()).scope || '').split(' ').map(s => s.replace('https://www.googleapis.com/auth/', '')).join('、'); } catch (e) {}
+  const msg = (code === 200 ? '授權完成，通知服務連線正常。' : '已授權，但通知服務回應 ' + code + '：' + res.getContentText().slice(0, 200)) + (權限 ? '\n\n目前取得的權限：' + 權限 : '');
+  記錄_('推播訂閱', '授權每日早報通知：' + (code === 200 ? '正常' : code) + (權限 ? '；權限：' + 權限 : ''));
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
   return msg;
 }
