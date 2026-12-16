@@ -345,6 +345,8 @@ function onOpen() {
     .addItem('開啟行事曆網頁', '開啟行事曆網頁')
     .addSeparator()
     .addItem('授權每日早報通知（第一次使用）', '授權推播')
+    .addItem('啟用每天早上 8 點早報', '啟用每日早報')
+    .addItem('停用每天早報', '停用每日早報')
     .addToUi();
 }
 
@@ -843,4 +845,74 @@ function 授權推播() {
   記錄_('推播訂閱', '授權每日早報通知：' + (code === 200 ? '正常' : code) + (權限 ? '；權限：' + 權限 : ''));
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
   return msg;
+}
+
+/* ───────── 每天早上 8 點自動發早報（第 5 階段第 2 步） ─────────
+ * Apps Script 的「每天幾點」排程會在那一個小時內隨機執行，不準時；
+ * 所以每天 7 點多先跑「安排今天早報」，由它排一個今天 8:00 整的單次排程，到點發送 */
+const 早報對象 = '幹部';   // '幹部'＝只發給「幹部」分頁啟用的人（試用期）；'全體'＝所有訂閱的會員
+const 早報時刻 = '08:00';
+
+function 啟用每日早報() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+  清除早報排程_();
+  ScriptApp.newTrigger('安排今天早報').timeBased().everyDays(1).atHour(7).inTimezone(時區).create();
+  const t = 今天_(), now = Utilities.formatDate(new Date(), 時區, 'HH:mm');
+  if (now < 早報時刻) 安排今天早報();
+  const 名單 = 早報名單_(), 幹部 = 早報對象 === '幹部' ? 啟用幹部_() : null;
+  const 已訂 = {}; 名單.forEach(x => 已訂[x.no] = (已訂[x.no] || 0) + 1);
+  let msg = '已啟用：每天早上 8 點自動發「公會每日早報」通知。\n\n發送對象：' + (早報對象 === '幹部' ? '幹部（試用期）' : '全體訂閱會員') + '，目前 ' + 名單.length + ' 支裝置。';
+  if (幹部) msg += '\n' + 幹部.map(x => x.name + '：' + (已訂[x.no] ? '已訂閱 ' + 已訂[x.no] + ' 支裝置' : '尚未訂閱（請在手機網頁登入後按「訂閱每日早報通知」）')).join('\n');
+  msg += '\n\n第一次發送：' + (now < 早報時刻 ? '今天' : '明天') + ' ' + 早報時刻 + '。';
+  記錄_('推播訂閱', '啟用每天早報（' + 早報時刻 + '，對象：' + 早報對象 + '）');
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
+  return msg;
+}
+function 停用每日早報() {
+  清除早報排程_();
+  記錄_('推播訂閱', '停用每天早報');
+  try { SpreadsheetApp.getUi().alert('已停用每天早報。要再開始，按「啟用每天早上 8 點早報」。'); } catch (e) {}
+}
+function 清除早報排程_() {
+  ScriptApp.getProjectTriggers().forEach(g => { if (['安排今天早報', '每日早報推播'].indexOf(g.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(g); });
+}
+/** 每天 7 點多執行：排今天 8:00 整的發送（觸發器呼叫，名稱不可加底線） */
+function 安排今天早報() {
+  ScriptApp.getProjectTriggers().forEach(g => { if (g.getHandlerFunction() === '每日早報推播') ScriptApp.deleteTrigger(g); });
+  const at = new Date(今天_() + 'T' + 早報時刻 + ':00+08:00');
+  if (at.getTime() - Date.now() < 60 * 1000) return 每日早報推播();   // 已經過 8 點（或剩不到 1 分鐘）就直接發
+  ScriptApp.newTrigger('每日早報推播').timeBased().at(at).create();
+}
+function 啟用幹部_() {
+  const sh = 試算表_().getSheetByName('幹部');
+  if (!sh) return [];
+  return sh.getDataRange().getValues().slice(1).filter(r => 編號_(r[0]) && 字_(r[3]) !== '否').map(r => ({ no: 編號_(r[0]), name: 字_(r[1]) }));
+}
+/** 這次要發的裝置：狀態「訂閱」；試用期只取幹部；同一識別碼只發一次 */
+function 早報名單_() {
+  const sh = 訂閱表_(), last = sh.getLastRow();
+  if (last < 2) return [];
+  const ok = 早報對象 === '幹部' ? 啟用幹部_().map(x => x.no) : null, seen = {};
+  return sh.getRange(2, 1, last - 1, 5).getValues().map((r, i) => ({ row: i + 2, token: 字_(r[0]), no: 編號_(r[1]), name: 字_(r[2]), st: 字_(r[4]) }))
+    .filter(x => x.st === '訂閱' && 合法識別碼_(x.token) && (!ok || ok.indexOf(x.no) >= 0) && !seen[x.token] && (seen[x.token] = 1));
+}
+/** 8:00 執行：發今天的早報；同一天只發一次 */
+function 每日早報推播() {
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const t = 今天_(), P = PropertiesService.getScriptProperties();
+    if (P.getProperty('早報已發') === t) return '今天已發過';
+    P.setProperty('早報已發', t);
+    const m = 早報通知內容_(t), sh = 訂閱表_(), 名單 = 早報名單_();
+    let 成功 = 0, 失敗 = 0;
+    名單.forEach(x => {
+      const r = 發推播_(x.token, m.title, m.body);
+      sh.getRange(x.row, 7, 1, 2).setValues([[new Date(), r.ok ? '成功（早報）' : (r.gone ? '失效：' : '失敗：') + r.error]]);
+      if (r.gone) sh.getRange(x.row, 5).setValue('失效');
+      r.ok ? 成功++ : 失敗++;
+    });
+    const s = '每日早報 ' + t.slice(5).replace('-', '/') + '：發送 ' + 名單.length + ' 支裝置，成功 ' + 成功 + (失敗 ? '、失敗 ' + 失敗 : '');
+    記錄_('推播訂閱', s, '自動排程');
+    return s;
+  } finally { lock.releaseLock(); }
 }
