@@ -294,7 +294,7 @@ footer a{color:#F3EADF}
       <tr><td class="k">地址</td><td>新竹縣竹北市縣政五街 32 巷 8 號 8 樓之 2</td></tr>
       <tr><td class="k">電話</td><td class="num">(03)656-7878</td></tr>
       <tr><td class="k">瀏覽人次</td><td class="num" id="cnt">累計 <b>—</b> 人次・今日 <b>—</b> 人次</td></tr>
-      <tr><td class="k">版次</td><td class="num">V3.3（民國 115 年 12 月 16 日 發布）</td></tr>
+      <tr><td class="k">版次</td><td class="num">V3.4（民國 115 年 12 月 16 日 發布）</td></tr>
       <tr><td class="k">製作</td><td>築匠建築師事務所 姜智勻建築師 製作</td></tr>
     </table>
     <svg width="190" height="40" viewBox="0 0 190 40" aria-label="比例尺"><g fill="none" stroke="#F3EADF" stroke-width="1.2"><rect x="5" y="12" width="180" height="8"/></g><rect x="5" y="12" width="30" height="8" fill="#F3EADF"/><rect x="65" y="12" width="30" height="8" fill="#F3EADF"/><rect x="125" y="12" width="60" height="8" fill="#C19655"/><g fill="#F3EADF" font-size="10" font-family="sans-serif" text-anchor="middle"><text x="5" y="34">0</text><text x="35" y="34">1</text><text x="65" y="34">2</text><text x="125" y="34">4</text><text x="186" y="34" text-anchor="end">6M</text></g></svg>
@@ -361,7 +361,7 @@ async function load(){
     const r=await fetch(CFG.API,{cache:'no-store'}); const d=await r.json();
     if(!d.ok) throw new Error('bad');
     EVENTS=prep(d.events); COUNTS=d.counts||{}; SIGNUPS=d.signups||{}; if(d.holidays&&d.holidays.length)setHol(d.holidays); LIVE=true; UPDATED=d.updatedAt||'';
-    $('netNote').innerHTML='';
+    $('netNote').innerHTML=''; linkSub();
     const q=new URLSearchParams(location.search).get('me');
     if(q&&/^\d{1,3}$/.test(q)){history.replaceState(null,'',location.pathname);if(!getMe()){openLogin();$('lNo').value=q;whoami(q,'lMsg')}}
     $('tbData').textContent='公會試算表（'+(UPDATED?UPDATED.slice(5).replace('-','/'):'即時')+' 更新）';
@@ -488,7 +488,7 @@ function whoami(no,mid){
   }).catch(()=>{msg.innerHTML='<div class="err">網路連線失敗，請再試一次</div>'});
 }
 function confirmMe(){
-  setMe(PEND); showMe(); render();
+  setMe(PEND); showMe(); render(); linkSub();
   if(AFTER){const f=AFTER;AFTER=null;f();return}
   dlg('建築師登入','<h3>歡迎，'+esc(PEND.name)+' 建築師</h3><div class="ok">這台裝置已記住您，之後報名直接按「我要報名」即可。</div>'+
    (appDone()&&!isApp()?'':isApp()?'<h3>每日早報通知</h3><p>每天早上 8 點，手機會跳出當天的公會早報，點通知就會打開這個 App。</p><div class="acts"><button class="btn solid" onclick="openSub()">開啟每日早報通知</button><button class="btn" onclick="closeDlg()">開始使用</button></div>'
@@ -648,6 +648,9 @@ async function fbm(){
 }
 function swReg(){return navigator.serviceWorker.register('firebase-messaging-sw.js')}
 function subToken(){return localStorage.getItem(PUSH_KEY)||''}
+/* 先開通知、後登入的裝置：登入或打開網頁時，把會員編號補到訂閱資料（不用重新訂閱） */
+function linkSub(){const t=subToken(),m=getMe();if(!t||!m||localStorage.getItem('hcaa_push_no')===m.no)return;
+  post({action:'pushSub',token:t,no:m.no,dev:devName()}).then(r=>{if(r.ok)localStorage.setItem('hcaa_push_no',m.no)}).catch(()=>{})}
 function subBox(h){dlg('訂閱通知','<h3>訂閱每日早報通知</h3>'+h+'<div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>')}
 function openSub(msg){
   const tip='<table><tr><th>Android</th><td>用 Chrome 開本頁，按「開啟通知」，再按「允許」。</td></tr><tr><th>iPhone</th><td>先在 Safari 按「分享」→「加入主畫面」，再從桌面圖示「公會行事曆」打開本頁，按「開啟通知」（iOS 16.4 以上）。</td></tr></table>';
@@ -674,7 +677,7 @@ async function subOn(){
     const me=getMe();
     const r=await post({action:'pushSub',token,no:me?me.no:'',dev:devName()});
     if(!r.ok) throw new Error(r.error||'訂閱失敗');
-    localStorage.setItem(PUSH_KEY,token);
+    localStorage.setItem(PUSH_KEY,token); localStorage.setItem('hcaa_push_no',me?me.no:'');
     openSub('訂閱完成！可以按「傳一則測試通知給我」試試看。');
   }catch(e){subBox('<div class="note">訂閱沒有成功：'+esc(e.message||e)+'<br>請稍後再試，或告訴公會幹部。</div>')}
 }
