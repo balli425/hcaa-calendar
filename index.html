@@ -184,6 +184,11 @@ table.list tr:hover td{background:#F6EFE3}
 #welcome{max-width:1160px;margin:0 auto;padding:0 18px}
 .welcome{margin-top:20px;background:#fff;border:1.5px solid var(--br);outline:1px solid var(--br);outline-offset:3px;padding:10px 14px;display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
 .welcome .wf{display:flex;gap:6px;flex-wrap:wrap}
+.welcome{position:relative;flex-direction:column;align-items:stretch;padding-right:70px}
+.welcome .wrow{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
+.welcome .wrow+.wrow{border-top:1px dashed var(--line);padding-top:10px}
+.welcome .wt{flex:1 1 320px}
+.welcome .wx{position:absolute;top:8px;right:8px;background:none;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:14px;padding:3px 8px;cursor:pointer}
 .welcome .wf .btn{white-space:nowrap}
 .welcome input{width:96px;font-size:16px;padding:6px;border:1.3px solid var(--line);font-family:inherit}
 .names{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
@@ -289,7 +294,7 @@ footer a{color:#F3EADF}
       <tr><td class="k">地址</td><td>新竹縣竹北市縣政五街 32 巷 8 號 8 樓之 2</td></tr>
       <tr><td class="k">電話</td><td class="num">(03)656-7878</td></tr>
       <tr><td class="k">瀏覽人次</td><td class="num" id="cnt">累計 <b>—</b> 人次・今日 <b>—</b> 人次</td></tr>
-      <tr><td class="k">版次</td><td class="num">V3.1（民國 115 年 12 月 16 日 發布）</td></tr>
+      <tr><td class="k">版次</td><td class="num">V3.2（民國 115 年 12 月 16 日 發布）</td></tr>
       <tr><td class="k">製作</td><td>築匠建築師事務所 姜智勻建築師 製作</td></tr>
     </table>
     <svg width="190" height="40" viewBox="0 0 190 40" aria-label="比例尺"><g fill="none" stroke="#F3EADF" stroke-width="1.2"><rect x="5" y="12" width="180" height="8"/></g><rect x="5" y="12" width="30" height="8" fill="#F3EADF"/><rect x="65" y="12" width="30" height="8" fill="#F3EADF"/><rect x="125" y="12" width="60" height="8" fill="#C19655"/><g fill="#F3EADF" font-size="10" font-family="sans-serif" text-anchor="middle"><text x="5" y="34">0</text><text x="35" y="34">1</text><text x="65" y="34">2</text><text x="125" y="34">4</text><text x="186" y="34" text-anchor="end">6M</text></g></svg>
@@ -457,9 +462,13 @@ function showMe(){
   const me=getMe();
   $('meBtn').innerHTML=me?esc(me.name)+' 建築師':'建築師登入';
   const sf=getStaff(); $('staffBtn').innerHTML=sf?'幹部專區（'+esc(sf.name)+'）':'幹部專區'; $('staffBtn').classList.toggle('solid',!!sf);
+  const noApp=isApp()||localStorage.getItem('hcaa_noapp');
   $('welcome').innerHTML=(!me&&!sessionStorage.getItem('hcaa_skip'))?
-   '<div class="welcome"><div><b>建築師您好</b>：第一次使用請輸入公會名錄 3 碼編號，這台裝置之後就會自動認得您，報名不用再選名字。</div>'+
-   '<div class="wf"><input id="wNo" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例：070"><button class="btn solid" onclick="AFTER=null;whoami($(\'wNo\').value,\'wMsg\')">確認</button><button class="btn" onclick="sessionStorage.setItem(\'hcaa_skip\',1);showMe()">先看看</button>'+(isApp()?'':'<button class="btn" id="appBtn" onclick="installApp()">安裝成 App</button>')+'</div><div id="wMsg" style="flex-basis:100%"></div></div>':'';
+   '<div class="welcome"><button class="wx" onclick="sessionStorage.setItem(\'hcaa_skip\',1);showMe()">關閉</button>'+
+   '<div class="wrow"><div class="wt"><b>① 建築師登入</b>：第一次使用請輸入公會名錄 3 碼編號，這台裝置之後就會自動認得您，報名不用再選名字。</div>'+
+   '<div class="wf"><input id="wNo" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例：070"><button class="btn solid" onclick="AFTER=null;whoami($(\'wNo\').value,\'wMsg\')">確認</button></div><div id="wMsg" style="flex-basis:100%"></div></div>'+
+   (noApp?'':'<div class="wrow"><div class="wt"><b>② 安裝到手機桌面</b>：裝好後桌面有「公會行事曆」圖示，點一下就打開；每日早報通知點下去也會直接開 App（Android、iPhone 都可以）。</div>'+
+   '<div class="wf"><button class="btn solid" onclick="installApp()">安裝成 App</button><button class="btn" onclick="localStorage.setItem(\'hcaa_noapp\',1);showMe()">不用</button></div></div>')+'</div>':'';
 }
 function openLogin(next){
   AFTER=next||null;
@@ -615,7 +624,7 @@ function appBox(h){dlg('安裝成 App','<h3>把公會行事曆安裝成 App</h3>
 function installApp(){
   if(isApp()) return appBox('<div class="ok">您現在就是用 App 開的，不用再安裝。</div>');
   if(inWebview()) return appBox('<div class="note">在 LINE 裡打開的網頁不能安裝。請按下面的按鈕，改用手機的瀏覽器（iPhone 是 Safari、Android 是 Chrome）打開，再按一次「安裝成 App」。</div><div class="acts"><a class="btn solid" href="'+esc(extUrl())+'">用手機瀏覽器開啟</a></div>');
-  if(BIP){const p=BIP;BIP=null;p.prompt();p.userChoice.then(r=>{appBtns();appBox(r.outcome==='accepted'?'<div class="ok">安裝完成！手機桌面會出現「公會行事曆」圖示，以後點圖示就能打開，再按「訂閱每日早報通知」就完成了。</div>':'<div class="note">這次沒有安裝。之後想裝，下次登入時的歡迎視窗也有「安裝成 App」。</div>')});return}
+  if(BIP){const p=BIP;BIP=null;p.prompt();p.userChoice.then(r=>{appBtns();appBox(r.outcome==='accepted'?'<div class="ok">安裝完成！手機桌面會出現「公會行事曆」圖示，以後點圖示就能打開，再按「訂閱每日早報通知」就完成了。</div>':'<div class="note">這次沒有安裝。之後想裝，登入後的歡迎視窗也有「安裝成 App」。</div>')});return}
   if(isIOS()) return appBox('<table><tr><th>①</th><td>用 <b>Safari</b> 開本頁，按下方的「分享」鈕（方框加向上箭頭；新版 iPhone 在右下「⋯」裡）</td></tr><tr><th>②</th><td>往下滑，點「加入主畫面」，再按右上角「加入」</td></tr><tr><th>③</th><td>回到桌面，點「公會行事曆」圖示打開</td></tr><tr><th>④</th><td>第一次打開 App 要<b>再輸入一次</b> 3 碼編號（iPhone 的 App 與 Safari 分開記），再按「開啟每日早報通知」</td></tr></table>');
   if(/Android/.test(navigator.userAgent)) return appBox('<table><tr><th>Chrome</th><td>按右上角「⋮」→「加到主畫面」或「安裝應用程式」→「安裝」</td></tr><tr><th>三星瀏覽器</th><td>按下方「≡」→「新增頁面至」→「主畫面」</td></tr></table><div class="note">裝好後回到桌面，點「公會行事曆」圖示打開，再按「訂閱每日早報通知」。</div>');
   return appBox('<div class="note">電腦版：按網址列右邊的「安裝」圖示，或瀏覽器選單 →「安裝公會行事曆」。<br>手機：用手機開本頁，按「安裝成 App」照步驟做。</div>');
