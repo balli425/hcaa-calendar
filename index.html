@@ -243,6 +243,7 @@ footer a{color:#F3EADF}
     <button class="btn solid" id="meBtn" onclick="getMe()?openMine():openLogin()">建築師登入</button>
     <button class="btn" onclick="openMine()">我的報名</button>
     <button class="btn" onclick="openSub()">訂閱每日早報通知</button>
+    <button class="btn" id="appBtn" onclick="installApp()">安裝成 App</button>
     <button class="btn" id="staffBtn" onclick="openAdmin()">幹部專區</button>
     <a class="btn" href="https://hccarch.org.tw/" target="_blank" rel="noopener">公會網站</a>
   </nav>
@@ -288,7 +289,7 @@ footer a{color:#F3EADF}
       <tr><td class="k">地址</td><td>新竹縣竹北市縣政五街 32 巷 8 號 8 樓之 2</td></tr>
       <tr><td class="k">電話</td><td class="num">(03)656-7878</td></tr>
       <tr><td class="k">瀏覽人次</td><td class="num" id="cnt">累計 <b>—</b> 人次・今日 <b>—</b> 人次</td></tr>
-      <tr><td class="k">版次</td><td class="num">V2.9（民國 115 年 12 月 16 日 發布）</td></tr>
+      <tr><td class="k">版次</td><td class="num">V3.0（民國 115 年 12 月 16 日 發布）</td></tr>
       <tr><td class="k">製作</td><td>築匠建築師事務所 姜智勻建築師 製作</td></tr>
     </table>
     <svg width="190" height="40" viewBox="0 0 190 40" aria-label="比例尺"><g fill="none" stroke="#F3EADF" stroke-width="1.2"><rect x="5" y="12" width="180" height="8"/></g><rect x="5" y="12" width="30" height="8" fill="#F3EADF"/><rect x="65" y="12" width="30" height="8" fill="#F3EADF"/><rect x="125" y="12" width="60" height="8" fill="#C19655"/><g fill="#F3EADF" font-size="10" font-family="sans-serif" text-anchor="middle"><text x="5" y="34">0</text><text x="35" y="34">1</text><text x="65" y="34">2</text><text x="125" y="34">4</text><text x="186" y="34" text-anchor="end">6M</text></g></svg>
@@ -356,6 +357,8 @@ async function load(){
     if(!d.ok) throw new Error('bad');
     EVENTS=prep(d.events); COUNTS=d.counts||{}; SIGNUPS=d.signups||{}; if(d.holidays&&d.holidays.length)setHol(d.holidays); LIVE=true; UPDATED=d.updatedAt||'';
     $('netNote').innerHTML='';
+    const q=new URLSearchParams(location.search).get('me');
+    if(q&&/^\d{1,3}$/.test(q)){history.replaceState(null,'',location.pathname);if(!getMe()){openLogin();$('lNo').value=q;whoami(q,'lMsg')}}
     $('tbData').textContent='公會試算表（'+(UPDATED?UPDATED.slice(5).replace('-','/'):'即時')+' 更新）';
   }catch(err){
     LIVE=false;
@@ -478,7 +481,9 @@ function whoami(no,mid){
 function confirmMe(){
   setMe(PEND); showMe(); render();
   if(AFTER){const f=AFTER;AFTER=null;f();return}
-  dlg('建築師登入','<h3>歡迎，'+esc(PEND.name)+' 建築師</h3><div class="ok">這台裝置已記住您，之後報名直接按「我要報名」即可。</div><div class="acts"><button class="btn solid" onclick="closeDlg()">開始使用</button></div>');
+  dlg('建築師登入','<h3>歡迎，'+esc(PEND.name)+' 建築師</h3><div class="ok">這台裝置已記住您，之後報名直接按「我要報名」即可。</div>'+
+   (isApp()?'<h3>每日早報通知</h3><p>每天早上 8 點，手機會跳出當天的公會早報，點通知就會打開這個 App。</p><div class="acts"><button class="btn solid" onclick="openSub()">開啟每日早報通知</button><button class="btn" onclick="closeDlg()">開始使用</button></div>'
+    :'<h3>把行事曆安裝成 App</h3><p>裝好後手機桌面會有「公會行事曆」圖示，點一下就打開，不用再找 LINE 連結；每日早報通知點下去，也會直接開這個 App。</p><div class="acts"><button class="btn solid" onclick="installApp()">安裝成 App</button><button class="btn" onclick="closeDlg()">先不用，開始使用</button></div>'));
 }
 function needLive(head){if(LIVE)return true;dlg(head,'<div class="err">目前連不上公會資料，請稍後重新整理再試。</div><div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>');return false}
 function mySign(id){const me=getMe();return me?(SIGNUPS[id]||[]).find(x=>x.n===me.name&&!x.g):null}
@@ -598,6 +603,22 @@ function copyLine(){
   s+='行事曆與報名：'+location.href.split('?')[0];
   const done=()=>dlg('複製早報','<h3>早報已複製</h3><div class="ok">已複製到剪貼簿，打開公會 LINE 群組貼上即可。</div><pre class="line">'+esc(s)+'</pre><div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>');
   if(navigator.clipboard) navigator.clipboard.writeText(s).then(done,()=>done()); else done();
+}
+/* ── 安裝成 App（手機桌面圖示；點每日早報通知會直接開 App） ── */
+let BIP=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e});
+addEventListener('appinstalled',()=>{BIP=null;appBtns()});
+function inWebview(){return /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent)}
+function appBtns(){const b=$('appBtn');if(b)b.style.display=isApp()?'none':''}
+function extUrl(){const u=new URL(location.href);u.hash='';u.searchParams.set('openExternalBrowser','1');const m=getMe();if(m)u.searchParams.set('me',m.no);return u.toString()}
+function appBox(h){dlg('安裝成 App','<h3>把公會行事曆安裝成 App</h3>'+h+'<div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>')}
+function installApp(){
+  if(isApp()) return appBox('<div class="ok">您現在就是用 App 開的，不用再安裝。</div>');
+  if(inWebview()) return appBox('<div class="note">在 LINE 裡打開的網頁不能安裝。請按下面的按鈕，改用手機的瀏覽器（iPhone 是 Safari、Android 是 Chrome）打開，再按一次「安裝成 App」。</div><div class="acts"><a class="btn solid" href="'+esc(extUrl())+'">用手機瀏覽器開啟</a></div>');
+  if(BIP){const p=BIP;BIP=null;p.prompt();p.userChoice.then(r=>{appBtns();appBox(r.outcome==='accepted'?'<div class="ok">安裝完成！手機桌面會出現「公會行事曆」圖示，以後點圖示就能打開，再按「訂閱每日早報通知」就完成了。</div>':'<div class="note">這次沒有安裝。之後想裝，按上方「安裝成 App」即可。</div>')});return}
+  if(isIOS()) return appBox('<table><tr><th>①</th><td>用 <b>Safari</b> 開本頁，按下方的「分享」鈕（方框加向上箭頭；新版 iPhone 在右下「⋯」裡）</td></tr><tr><th>②</th><td>往下滑，點「加入主畫面」，再按右上角「加入」</td></tr><tr><th>③</th><td>回到桌面，點「公會行事曆」圖示打開</td></tr><tr><th>④</th><td>第一次打開 App 要<b>再輸入一次</b> 3 碼編號（iPhone 的 App 與 Safari 分開記），再按「開啟每日早報通知」</td></tr></table>');
+  if(/Android/.test(navigator.userAgent)) return appBox('<table><tr><th>Chrome</th><td>按右上角「⋮」→「加到主畫面」或「安裝應用程式」→「安裝」</td></tr><tr><th>三星瀏覽器</th><td>按下方「≡」→「新增頁面至」→「主畫面」</td></tr></table><div class="note">裝好後回到桌面，點「公會行事曆」圖示打開，再按「訂閱每日早報通知」。</div>');
+  return appBox('<div class="note">電腦版：按網址列右邊的「安裝」圖示，或瀏覽器選單 →「安裝公會行事曆」。<br>手機：用手機開本頁，按「安裝成 App」照步驟做。</div>');
 }
 /* ── 每日早報通知（Firebase 雲端訊息；訂閱名單存在後台試算表「推播訂閱」） ── */
 const PUSH_KEY='hcaa_push', FBV='10.14.1';
@@ -844,7 +865,7 @@ function render(){
   $('legend').innerHTML=Object.keys(CATS).map(c=>'<span><i class="sw" style="background:var(--c-'+c+')"></i>'+CATS[c]+'</span>').join('')+'<span><span class="tag hc">新竹縣</span><span class="tag hc">新竹市</span>月曆上加★</span><span>✎ 可在本網頁報名</span><span><i class="sw todaysw"></i>今天</span><span><i class="sw holsw"></i>國定假日（放假）</span>';
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');view=b.dataset.v;render()});
   ['fHc','fOut','fSign'].forEach(id=>$(id).onchange=render);
-  showMe(); setHol(HSNAP); EVENTS=prep(SNAP); render();   // 先顯示備份資料，雲端讀到後立刻換成最新
+  showMe(); appBtns(); setHol(HSNAP); EVENTS=prep(SNAP); render();   // 先顯示備份資料，雲端讀到後立刻換成最新
   load(); hit();
 })();
 </script>
