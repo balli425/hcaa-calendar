@@ -636,7 +636,7 @@ function 幹部操作_(b) {
     case 'staffProxy': return { ok: true, msg: 幹部代報名(Object.assign({}, b.f, { _who: who })) };
     case 'staffCancel': return Object.assign({ ok: true }, 幹部取消報名_(b, who));
     case 'staffPw': {
-      if (字_(b.pw).length < 6) throw new Error('新密碼至少 6 個字');
+      if (字_(b.pw).length < 3) throw new Error('新密碼至少 3 個字');
       const salt = Utilities.getUuid();
       st.x.sh.getRange(st.x.row, 5, 1, 2).setValues([[salt + '$' + 雜湊_(salt + 字_(b.pw)), 有效憑證_(st.x.r[5]).filter(p => p.split('|')[0] === st.h).join(' ')]]);
       記錄_('幹部', '更改自己的幹部密碼', who);
@@ -697,7 +697,7 @@ function 設定幹部(f) {
   const m = 代報資料().members.find(x => x.no === 編號_(f.no));
   if (!m) throw new Error('請選會員（名冊上要有 3 碼編號）');
   const pw = 字_(f.pw);
-  if (pw && pw.length < 6) throw new Error('密碼至少 6 個字');
+  if (pw && pw.length < 3) throw new Error('密碼至少 3 個字');
   const x = 幹部列_(m.no), sh = 幹部表_();
   const row = x ? x.row : sh.getLastRow() + 1;
   if (!x) { sh.getRange(row, 1).setNumberFormat('@'); sh.getRange(row, 1, 1, 2).setValues([[m.no, m.name]]); }
