@@ -446,6 +446,15 @@ function 記錄_(分頁, 內容, who) {
 function onEdit(e) {
   try {
     const sh = e.range.getSheet(), name = sh.getName();
+    // 「幹部」分頁直接打密碼：馬上改成加密，舊的登入憑證作廢；密碼不寫進修改紀錄
+    if (name === '幹部' && e.range.getRow() >= 2 && e.range.getColumn() <= 5 && e.range.getLastColumn() >= 5) {
+      for (let r = e.range.getRow(); r <= e.range.getLastRow(); r++) {
+        const p = 字_(sh.getRange(r, 5).getValue());
+        if (p && !已加密_(p)) sh.getRange(r, 5, 1, 2).setValues([[加密密碼_(p), '']]);
+      }
+      記錄_('幹部', '第 ' + e.range.getRow() + ' 列設定幹部密碼（已加密）');
+      return;
+    }
     if (['活動', '名冊', '報名', '公告'].indexOf(name) < 0 || e.range.getRow() < 2) return;
     try { 清快取_(); } catch (err) { /* 快取 5 分鐘後自然更新 */ }
     if (name === '活動') {
@@ -572,11 +581,15 @@ function 幹部表_() {
   if (!sh) {
     sh = ss.insertSheet('幹部');
     sh.getRange(1, 1, 1, 幹部頭.length).setValues([幹部頭]).setFontWeight('bold').setBackground('#F3EADF');
-    sh.getRange('A:A').setNumberFormat('@'); sh.setFrozenRows(1);
+    sh.setFrozenRows(1);
   }
+  // 編號、密碼一律純文字，0 開頭的編號或密碼才不會被吃掉
+  if (sh.getRange('E2').getNumberFormat() !== '@') { sh.getRange('A:A').setNumberFormat('@'); sh.getRange('E:E').setNumberFormat('@'); }
   return sh;
 }
 function 雜湊_(s) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)); }
+function 加密密碼_(pw) { const salt = Utilities.getUuid(); return salt + '$' + 雜湊_(salt + pw); }
+function 已加密_(s) { return /^[0-9a-f-]{36}\$[A-Za-z0-9+\/=]{44}$/.test(字_(s)); }
 function 幹部列_(no) {
   const sh = 幹部表_(), v = sh.getDataRange().getValues();
   for (let i = 1; i < v.length; i++) if (編號_(v[i][0]) === no) return { sh, row: i + 1, r: v[i] };
@@ -590,10 +603,13 @@ function 幹部登入_(b) {
   const c = CacheService.getScriptCache(), key = 'sf_' + no, n = Number(c.get(key) || 0);
   if (n >= 5) throw new Error('密碼錯誤太多次，請 15 分鐘後再試');
   const x = no ? 幹部列_(no) : null;
-  const ok = x && 字_(x.r[3]) !== '否' && 字_(x.r[4]).indexOf('$') > 0 &&
-    雜湊_(字_(x.r[4]).split('$')[0] + pw) === 字_(x.r[4]).split('$')[1];
-  if (!ok) { c.put(key, String(n + 1), 900); Utilities.sleep(800); throw new Error('編號或幹部密碼不對（還沒有幹部密碼，請洽管理員設定）'); }
+  const 存 = x ? 字_(x.r[4]) : '';
+  // 管理員直接在「幹部」分頁打的密碼（還沒加密）也接受，登入成功後立刻改成加密
+  const ok = x && 字_(x.r[3]) !== '否' && 存 && pw &&
+    (已加密_(存) ? 雜湊_(存.split('$')[0] + pw) === 存.split('$')[1] : 存 === pw);
+  if (!ok) { c.put(key, String(n + 1), 900); Utilities.sleep(800); throw new Error(x && !存 ? '這個編號還沒有幹部密碼，請洽管理員設定' : '編號或幹部密碼不對'); }
   c.remove(key);
+  if (!已加密_(存)) x.sh.getRange(x.row, 5).setValue(加密密碼_(pw));
   const tok = Utilities.getUuid() + Utilities.getUuid();
   const list = 有效憑證_(x.r[5]).slice(-4);
   list.push(雜湊_(tok) + '|' + (Date.now() + 幹部登入天數 * 864e5));
@@ -686,7 +702,7 @@ function 設定幹部(f) {
   const row = x ? x.row : sh.getLastRow() + 1;
   if (!x) { sh.getRange(row, 1).setNumberFormat('@'); sh.getRange(row, 1, 1, 2).setValues([[m.no, m.name]]); }
   sh.getRange(row, 3, 1, 2).setValues([[字_(f.title), f.on === false ? '否' : '是']]);
-  if (pw) { const salt = Utilities.getUuid(); sh.getRange(row, 5, 1, 2).setValues([[salt + '$' + 雜湊_(salt + pw), '']]); }
+  if (pw) sh.getRange(row, 5, 1, 2).setValues([[加密密碼_(pw), '']]);
   if (f.on === false) sh.getRange(row, 6).setValue('');
   記錄_('幹部', (x ? '更新幹部 ' : '新增幹部 ') + m.name + (pw ? '，設定密碼' : '') + (f.on === false ? '，停用' : ''));
   return m.name + (pw ? ' 的幹部密碼已設定' : ' 已更新') + (f.on === false ? '（已停用）' : '');
