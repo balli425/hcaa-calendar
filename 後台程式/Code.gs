@@ -2,7 +2,8 @@
  * 新竹縣建築師公會行事曆｜後台程式（綁在「新竹縣建築師公會行事曆」試算表上）
  *
  * 網頁讀取：doGet → 回傳公開活動、報名人數與報名名單（只有姓名、同行人數）、公告、假日節慶（JSON），不含會員編號、電話、用餐、備註
- * 幹部操作：試算表上方選單「公會行事曆」→ 新增活動、幹部代為報名、報名名單與統計、檢查活動資料、更新網頁資料
+ * 幹部操作：①網頁「幹部專區」用 名錄編號＋個人幹部密碼 登入：新增／修改／取消活動、報名名單、代為報名
+ *           ②試算表上方選單「公會行事曆」：同上功能，另有設定幹部密碼、檢查活動資料、更新網頁資料
  *           幹部＝這份試算表的共用編輯者，用自己的 Google 帳號登入
  * 修改紀錄：在「活動」分頁改任何格子，自動補編號、更新時間，並記到「修改紀錄」
  *
@@ -135,6 +136,8 @@ function doPost(e) {
   try { b = JSON.parse(e.postData.contents); } catch (err) { return 回應_({ ok: false, error: '資料格式錯誤' }); }
   try {
     if (b.action === 'hit') return 回應_(記人次_(b));
+    if (b.action === 'staffLogin') return 回應_(幹部登入_(b));
+    if (String(b.action).indexOf('staff') === 0) return 回應_(幹部操作_(b));
     if (b.action === 'whoami') return 回應_(認人_(b));
     if (b.action === 'signup') return 回應_(報名_(b));
     if (b.action === 'guest') return 回應_(來賓報名_(b));
@@ -331,6 +334,7 @@ function onOpen() {
     .addItem('新增活動（表單）', '開新增活動表單')
     .addItem('幹部代為報名', '開代為報名表單')
     .addItem('報名名單與統計', '開報名名單')
+    .addItem('設定幹部密碼', '開幹部密碼')
     .addSeparator()
     .addItem('檢查活動資料', '檢查活動資料')
     .addSeparator()
@@ -344,31 +348,48 @@ function 開新增活動表單() {
   SpreadsheetApp.getUi().showModalDialog(h, '新增活動');
 }
 
-/** 表單送出：新增一列到「活動」 */
-function 新增活動(f) {
+/** 試算表選單的表單送出：新增一列到「活動」 */
+function 新增活動(f) { return 存活動_(Object.assign({}, f, { id: '', status: f.draft ? '草稿' : '公開' }), 誰_()).id; }
+
+/**
+ * 新增或修改活動（網頁幹部專區、試算表表單共用）
+ * f.id 有值且找得到 → 修改那一列（沒給的欄位保留原值）；否則新增
+ */
+function 存活動_(f, who) {
   const title = 字_(f.title), date = 日期_(f.date);
   if (!title) throw new Error('請填活動標題');
   if (!date) throw new Error('請填開始日');
   if (['公會', '社團', '公文'].indexOf(f.cat) < 0) throw new Error('請選類別');
-  const lock = LockService.getDocumentLock(); lock.waitLock(20000);
+  const signup = ['無', '本網頁', '外部', 'Google 表單'].indexOf(字_(f.signup)) >= 0 ? 字_(f.signup) : '無';
+  if (signup === 'Google 表單' && !/^https:\/\//.test(字_(f.signup_url))) throw new Error('報名方式是 Google 表單，請貼上表單網址（https:// 開頭）');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = 試算表_().getSheetByName('活動');
     const 頭 = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(字_);
-    const id = '新' + Utilities.formatDate(new Date(), 時區, 'yyMMddHHmmss');
+    let row = -1, 舊 = null;
+    if (字_(f.id) && sh.getLastRow() > 1) {
+      const v = sh.getRange(2, 1, sh.getLastRow() - 1, 頭.length).getValues();
+      const i = v.findIndex(r => 字_(r[頭.indexOf('編號')]) === 字_(f.id));
+      if (i >= 0) { row = i + 2; 舊 = v[i]; }
+    }
+    const id = row > 0 ? 字_(f.id) : '新' + Utilities.formatDate(new Date(), 時區, 'yyMMddHHmmss');
+    const d = s => 日期_(s) ? new Date(日期_(s) + 'T00:00:00+08:00') : '';
     const 值 = {
-      '編號': id, '狀態': f.draft ? '草稿' : '公開', '類別': f.cat, '開始日': new Date(date + 'T00:00:00+08:00'),
-      '開始時間': 時間_(f.time), '結束時間': 時間_(f.end_time), '結束日': 日期_(f.end_date) ? new Date(日期_(f.end_date) + 'T00:00:00+08:00') : '',
+      '編號': id, '狀態': ['公開', '草稿', '取消'].indexOf(f.status) >= 0 ? f.status : '公開', '類別': f.cat, '開始日': d(date),
+      '開始時間': 時間_(f.time), '結束時間': 時間_(f.end_time), '結束日': d(f.end_date),
       '標題': title, '縣市': 字_(f.city), '新竹標示': 字_(f.region) || '外縣市', '地點': 字_(f.place), '主辦': 字_(f.org),
-      '說明': 字_(f.note), '期限事項': f.due ? '是' : '', '報名方式': 字_(f.signup) || '無', '報名說明': 字_(f.signup_text),
-      '報名連結': 字_(f.signup_url), '報名截止': 日期_(f.reg_end) ? new Date(日期_(f.reg_end) + 'T00:00:00+08:00') : '',
+      '說明': 字_(f.note), '期限事項': f.due ? '是' : '', '報名方式': signup, '報名說明': 字_(f.signup_text),
+      '報名連結': 字_(f.signup_url), '報名截止': d(f.reg_end),
       '名額': parseInt(f.quota, 10) > 0 ? parseInt(f.quota, 10) : '', '公文文號': 字_(f.doc), '公文連結': 字_(f.doc_url),
-      '資料來源': '幹部新增', '更新者': 誰_(), '更新時間': new Date(), '非會員報名': f.guest ? '是' : ''
+      '更新者': who || '', '更新時間': new Date(), '非會員報名': f.guest ? '是' : ''
     };
-    const row = 頭.map(k => k in 值 ? 值[k] : '');
-    sh.appendRow(row);
-    記錄_('活動', '新增活動 ' + id + '：' + date + ' ' + title);
-    清快取_();
-    return id;
+    if (row < 0) 值['資料來源'] = f.source || '幹部新增';
+    const out = 頭.map((k, j) => k in 值 ? 值[k] : (舊 ? 舊[j] : ''));
+    if (row > 0) sh.getRange(row, 1, 1, out.length).setValues([out]);
+    else { row = sh.getLastRow() + 1; sh.getRange(row, 1).setNumberFormat('@'); sh.getRange(row, 1, 1, out.length).setValues([out]); }
+    記錄_('活動', (舊 ? '修改活動 ' : '新增活動 ') + id + '：' + date + ' ' + title + '（' + 值['狀態'] + '）', who);
+    try { 清快取_(); } catch (err) {}
+    return { id, updated: !!舊 };
   } finally { lock.releaseLock(); }
 }
 
@@ -416,9 +437,9 @@ function 開啟行事曆網頁() {
 }
 
 /* ───────── 修改紀錄 ───────── */
-function 記錄_(分頁, 內容) {
+function 記錄_(分頁, 內容, who) {
   const sh = 試算表_().getSheetByName('修改紀錄');
-  if (sh) sh.appendRow([new Date(), 誰_() || '（未取得帳號）', 分頁, String(內容).slice(0, 300)]);
+  if (sh) sh.appendRow([new Date(), who || 誰_() || '（未取得帳號）', 分頁, String(內容).slice(0, 300)]);
 }
 
 /** 直接在試算表改格子：「活動」分頁自動補編號、狀態、更新時間，並寫修改紀錄 */
@@ -483,7 +504,7 @@ function 幹部代報名(f) {
   const note = 字_(f.note);
   const r = 寫報名_(ev, who, { extra: f.extra, diet: f.diet, note: note ? note + '（幹部代報）' : '幹部代報', wait: !!f.wait });
   if (!r.ok) throw new Error(r.full ? r.error.replace('可以登記候補', '要登記候補請勾「額滿時登記候補」') : r.error);
-  記錄_('報名', '幹部代報 ' + ev.title + '：' + who.name + '（' + r.status + '）');
+  記錄_('報名', '幹部代報 ' + ev.title + '：' + who.name + '（' + r.status + '）', f._who);
   return who.name + (r.updated ? ' 的報名已更新' : ' 已' + (r.status === '候補' ? '登記候補' : '報名')) + '（' + ev.title + '）';
 }
 
@@ -538,4 +559,135 @@ function 名單寫入分頁(id) {
   sh.setColumnWidths(1, 7, 110); sh.setColumnWidth(2, 120); sh.setColumnWidth(3, 200); sh.setColumnWidth(7, 220);
   ss.setActiveSheet(sh);
   return '已寫到「報名名單」分頁（' + d.title + '）';
+}
+
+/* ───────── 網頁幹部專區：名錄編號＋個人幹部密碼 ───────── */
+// 「幹部」分頁：編號、姓名、職稱、啟用、密碼（加鹽雜湊，看不到原密碼）、登入憑證（雜湊＋到期，最多 5 台裝置）、最後登入
+const 幹部頭 = ['編號', '姓名', '職稱', '啟用', '密碼', '登入憑證', '最後登入'];
+const 幹部登入天數 = 30;
+
+function 幹部表_() {
+  const ss = 試算表_();
+  let sh = ss.getSheetByName('幹部');
+  if (!sh) {
+    sh = ss.insertSheet('幹部');
+    sh.getRange(1, 1, 1, 幹部頭.length).setValues([幹部頭]).setFontWeight('bold').setBackground('#F3EADF');
+    sh.getRange('A:A').setNumberFormat('@'); sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function 雜湊_(s) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)); }
+function 幹部列_(no) {
+  const sh = 幹部表_(), v = sh.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (編號_(v[i][0]) === no) return { sh, row: i + 1, r: v[i] };
+  return null;
+}
+function 有效憑證_(s) { return 字_(s).split(' ').filter(x => { const q = x.split('|'); return q.length === 2 && +q[1] > Date.now(); }); }
+
+/** 登入：同一編號 15 分鐘內錯 5 次就暫停 */
+function 幹部登入_(b) {
+  const no = 編號_(b.no), pw = 字_(b.pw);
+  const c = CacheService.getScriptCache(), key = 'sf_' + no, n = Number(c.get(key) || 0);
+  if (n >= 5) throw new Error('密碼錯誤太多次，請 15 分鐘後再試');
+  const x = no ? 幹部列_(no) : null;
+  const ok = x && 字_(x.r[3]) !== '否' && 字_(x.r[4]).indexOf('$') > 0 &&
+    雜湊_(字_(x.r[4]).split('$')[0] + pw) === 字_(x.r[4]).split('$')[1];
+  if (!ok) { c.put(key, String(n + 1), 900); Utilities.sleep(800); throw new Error('編號或幹部密碼不對（還沒有幹部密碼，請洽管理員設定）'); }
+  c.remove(key);
+  const tok = Utilities.getUuid() + Utilities.getUuid();
+  const list = 有效憑證_(x.r[5]).slice(-4);
+  list.push(雜湊_(tok) + '|' + (Date.now() + 幹部登入天數 * 864e5));
+  x.sh.getRange(x.row, 6, 1, 2).setValues([[list.join(' '), new Date()]]);
+  return { ok: true, staff: { no, name: 字_(x.r[1]), title: 字_(x.r[2]) }, token: no + '.' + tok };
+}
+
+function 驗證幹部_(token) {
+  const s = 字_(token), i = s.indexOf('.');
+  const no = i > 0 ? 編號_(s.slice(0, i)) : '', x = no ? 幹部列_(no) : null;
+  const h = i > 0 ? 雜湊_(s.slice(i + 1)) : '';
+  if (!x || 字_(x.r[3]) === '否' || !有效憑證_(x.r[5]).some(p => p.split('|')[0] === h)) throw new Error('請重新登入幹部專區');
+  return { no, name: 字_(x.r[1]), title: 字_(x.r[2]), x, h };
+}
+
+function 幹部操作_(b) {
+  const st = 驗證幹部_(b.token), who = st.name + (st.title ? '（' + st.title + '）' : '');
+  switch (b.action) {
+    case 'staffMe': return { ok: true, staff: { no: st.no, name: st.name, title: st.title } };
+    case 'staffEvents': return { ok: true, events: 幹部活動清單_() };
+    case 'staffSave': return Object.assign({ ok: true }, 存活動_(b.ev || {}, who));
+    case 'staffList': return Object.assign({ ok: true }, 名單資料(b.id));
+    case 'staffMembers': return { ok: true, members: 代報資料().members };
+    case 'staffProxy': return { ok: true, msg: 幹部代報名(Object.assign({}, b.f, { _who: who })) };
+    case 'staffCancel': return Object.assign({ ok: true }, 幹部取消報名_(b, who));
+    case 'staffPw': {
+      if (字_(b.pw).length < 6) throw new Error('新密碼至少 6 個字');
+      const salt = Utilities.getUuid();
+      st.x.sh.getRange(st.x.row, 5, 1, 2).setValues([[salt + '$' + 雜湊_(salt + 字_(b.pw)), 有效憑證_(st.x.r[5]).filter(p => p.split('|')[0] === st.h).join(' ')]]);
+      記錄_('幹部', '更改自己的幹部密碼', who);
+      return { ok: true };
+    }
+    case 'staffLogout':
+      st.x.sh.getRange(st.x.row, 6).setValue(有效憑證_(st.x.r[5]).filter(p => p.split('|')[0] !== st.h).join(' '));
+      return { ok: true };
+  }
+  throw new Error('不明的操作');
+}
+
+/** 幹部專區的活動清單：近 60 天起的所有活動（含草稿、取消），欄位照表單 */
+function 幹部活動清單_() {
+  const sh = 試算表_().getSheetByName('活動'), v = sh.getDataRange().getValues(), 頭 = v[0].map(字_);
+  const g = (r, k) => 頭.indexOf(k) >= 0 ? r[頭.indexOf(k)] : '';
+  const from = Utilities.formatDate(new Date(Date.now() - 60 * 864e5), 時區, 'yyyy-MM-dd');
+  const 數 = 讀資料_().counts;
+  const out = [];
+  v.slice(1).forEach(r => {
+    const id = 字_(g(r, '編號')), date = 日期_(g(r, '開始日'));
+    if (!id || !date || (日期_(g(r, '結束日')) || date) < from) return;
+    out.push({ id, status: 字_(g(r, '狀態')) || '公開', cat: 字_(g(r, '類別')), date, time: 時間_(g(r, '開始時間')), end_time: 時間_(g(r, '結束時間')),
+      end_date: 日期_(g(r, '結束日')), title: 字_(g(r, '標題')), city: 字_(g(r, '縣市')), region: 字_(g(r, '新竹標示')), place: 字_(g(r, '地點')),
+      org: 字_(g(r, '主辦')), note: 字_(g(r, '說明')), due: 字_(g(r, '期限事項')) === '是', signup: 字_(g(r, '報名方式')) || '無',
+      signup_text: 字_(g(r, '報名說明')), signup_url: 字_(g(r, '報名連結')), reg_end: 日期_(g(r, '報名截止')), quota: parseInt(g(r, '名額'), 10) || '',
+      guest: 字_(g(r, '非會員報名')) === '是', doc: 字_(g(r, '公文文號')), doc_url: 字_(g(r, '公文連結')), count: 數[id] || 0 });
+  });
+  return out.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}
+
+/** 幹部取消某人的報名（依名單上的姓名），候補自動遞補 */
+function 幹部取消報名_(b, who) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = 報名表_(), last = sh.getLastRow();
+    const v = last > 1 ? sh.getRange(2, 1, last - 1, 9).getValues() : [];
+    const i = v.findIndex(r => 字_(r[0]) === 字_(b.id) && 字_(r[3]) === 字_(b.name) && 字_(r[8]) !== '取消');
+    if (i < 0) throw new Error('找不到這筆報名');
+    sh.getRange(i + 2, 9).setValue('取消'); sh.getRange(i + 2, 11).setValue(new Date());
+    記錄_('報名', '幹部取消報名 ' + 字_(b.id) + '：' + 字_(b.name), who);
+    const promoted = 遞補_(字_(b.id));
+    try { 清快取_(); } catch (err) {}
+    return { promoted };
+  } finally { lock.releaseLock(); }
+}
+
+/* 試算表選單：設定幹部密碼（管理員替幹部設定或重設；幹部也可以在網頁自己改） */
+function 開幹部密碼() {
+  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutputFromFile('幹部密碼').setWidth(560).setHeight(560), '設定幹部密碼');
+}
+function 幹部密碼資料() {
+  const v = 幹部表_().getDataRange().getValues().slice(1);
+  return { staff: v.filter(r => 字_(r[1])).map(r => ({ no: 編號_(r[0]), name: 字_(r[1]), title: 字_(r[2]), on: 字_(r[3]) !== '否', hasPw: 字_(r[4]).indexOf('$') > 0 })),
+    members: 代報資料().members.filter(m => m.no) };
+}
+function 設定幹部(f) {
+  const m = 代報資料().members.find(x => x.no === 編號_(f.no));
+  if (!m) throw new Error('請選會員（名冊上要有 3 碼編號）');
+  const pw = 字_(f.pw);
+  if (pw && pw.length < 6) throw new Error('密碼至少 6 個字');
+  const x = 幹部列_(m.no), sh = 幹部表_();
+  const row = x ? x.row : sh.getLastRow() + 1;
+  if (!x) { sh.getRange(row, 1).setNumberFormat('@'); sh.getRange(row, 1, 1, 2).setValues([[m.no, m.name]]); }
+  sh.getRange(row, 3, 1, 2).setValues([[字_(f.title), f.on === false ? '否' : '是']]);
+  if (pw) { const salt = Utilities.getUuid(); sh.getRange(row, 5, 1, 2).setValues([[salt + '$' + 雜湊_(salt + pw), '']]); }
+  if (f.on === false) sh.getRange(row, 6).setValue('');
+  記錄_('幹部', (x ? '更新幹部 ' : '新增幹部 ') + m.name + (pw ? '，設定密碼' : '') + (f.on === false ? '，停用' : ''));
+  return m.name + (pw ? ' 的幹部密碼已設定' : ' 已更新') + (f.on === false ? '（已停用）' : '');
 }

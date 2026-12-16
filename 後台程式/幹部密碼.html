@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html><head><base target="_top">
+<style>
+  body{font:15px "Noto Sans HK","Microsoft JhengHei",sans-serif;color:#222;margin:0;padding:4px 6px}
+  table{border-collapse:collapse;width:100%;margin-bottom:10px}
+  th,td{border:1px solid #444;padding:5px 7px;text-align:left;vertical-align:top}
+  th{background:#F3EADF;font-weight:600;white-space:nowrap}
+  input,select{font:inherit;width:100%;box-sizing:border-box;padding:4px;border:1px solid #777;border-radius:4px}
+  input[type=checkbox]{width:auto}
+  .acts{margin-top:10px;display:flex;gap:8px}
+  button{font:inherit;padding:7px 16px;border-radius:6px;border:1px solid #774717;background:#fff;color:#774717;cursor:pointer}
+  button.solid{background:#774717;color:#fff}
+  #msg{margin-top:8px;font-weight:600}
+  .err{color:#A94343}.ok{color:#3F6B33}
+  .hint{font-size:13px;color:#333}
+  h4{margin:6px 0}
+</style></head>
+<body>
+<h4>目前的幹部</h4>
+<div id="list">讀取中…</div>
+<h4>新增或重設</h4>
+<table>
+  <tr><th>會員</th><td><select id="no"></select></td></tr>
+  <tr><th>職稱</th><td><input id="title" placeholder="例：理事長、總幹事、秘書"></td></tr>
+  <tr><th>幹部密碼</th><td><input id="pw" type="password" autocomplete="new-password"><div class="hint">至少 6 個字。只修改職稱或停用時可以不填。密碼只存加密後的結果，任何人都看不到原密碼。</div></td></tr>
+  <tr><th>再輸入一次</th><td><input id="pw2" type="password" autocomplete="new-password"></td></tr>
+  <tr><th>啟用</th><td><label><input type="checkbox" id="on" checked> 可以登入網頁幹部專區</label></td></tr>
+</table>
+<div class="acts"><button class="solid" id="go" onclick="go()">儲存</button><button onclick="google.script.host.close()">關閉</button></div>
+<div id="msg"></div>
+<p class="hint">幹部在網頁按「幹部專區」，輸入名錄編號與這裡設定的密碼登入；登入後可以自己改密碼。同一台裝置 30 天內不用再登入。</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D;
+function load(){
+  google.script.run.withSuccessHandler(d=>{
+    D=d;
+    $('list').innerHTML=d.staff.length?'<table><tr><th>編號</th><th>姓名</th><th>職稱</th><th>密碼</th><th>狀態</th></tr>'+d.staff.map(s=>'<tr><td>'+s.no+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.title)+'</td><td>'+(s.hasPw?'已設定':'<b class="err">未設定</b>')+'</td><td>'+(s.on?'啟用':'停用')+'</td></tr>').join('')+'</table>':'<p>還沒有幹部。</p>';
+    const cur=$('no').value;
+    $('no').innerHTML='<option value="">請選擇</option>'+d.members.map(m=>'<option value="'+m.no+'">'+m.no+' '+esc(m.name)+'（'+esc(m.office)+'）</option>').join('');
+    $('no').value=cur;
+  }).withFailureHandler(e=>{$('msg').className='err';$('msg').textContent=e.message}).幹部密碼資料();
+}
+$('no').onchange=()=>{const s=D&&D.staff.find(x=>x.no===$('no').value);$('title').value=s?s.title:'';$('on').checked=s?s.on:true};
+function go(){
+  if($('pw').value!==$('pw2').value){$('msg').className='err';$('msg').textContent='兩次密碼不一樣';return}
+  $('go').disabled=true;$('msg').className='';$('msg').textContent='儲存中…';
+  google.script.run.withSuccessHandler(s=>{$('msg').className='ok';$('msg').textContent=s;$('pw').value='';$('pw2').value='';$('go').disabled=false;load()})
+    .withFailureHandler(e=>{$('msg').className='err';$('msg').textContent=e.message;$('go').disabled=false})
+    .設定幹部({no:$('no').value,title:$('title').value,pw:$('pw').value,on:$('on').checked});
+}
+load();
+</script>
+</body></html>

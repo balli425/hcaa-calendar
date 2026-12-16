@@ -235,7 +235,7 @@ footer a{color:#F3EADF}
     <button class="btn solid" id="meBtn" onclick="getMe()?openMine():openLogin()">建築師登入</button>
     <button class="btn" onclick="openMine()">我的報名</button>
     <button class="btn" onclick="openSub()">訂閱每日早報通知</button>
-    <button class="btn" onclick="openAdmin()">幹部專區</button>
+    <button class="btn" id="staffBtn" onclick="openAdmin()">幹部專區</button>
     <a class="btn" href="https://hccarch.org.tw/" target="_blank" rel="noopener">公會網站</a>
   </nav>
 </header>
@@ -280,7 +280,7 @@ footer a{color:#F3EADF}
       <tr><td class="k">地址</td><td>新竹縣竹北市縣政五街 32 巷 8 號 8 樓之 2</td></tr>
       <tr><td class="k">電話</td><td class="num">(03)656-7878</td></tr>
       <tr><td class="k">瀏覽人次</td><td class="num" id="cnt">累計 <b>—</b> 人次・今日 <b>—</b> 人次</td></tr>
-      <tr><td class="k">版次</td><td class="num">V2.3（民國 115 年 12 月 16 日 發布）</td></tr>
+      <tr><td class="k">版次</td><td class="num">V2.4（民國 115 年 12 月 16 日 發布）</td></tr>
       <tr><td class="k">製作</td><td>築匠建築師事務所 姜智勻建築師 製作</td></tr>
     </table>
     <svg width="190" height="40" viewBox="0 0 190 40" aria-label="比例尺"><g fill="none" stroke="#F3EADF" stroke-width="1.2"><rect x="5" y="12" width="180" height="8"/></g><rect x="5" y="12" width="30" height="8" fill="#F3EADF"/><rect x="65" y="12" width="30" height="8" fill="#F3EADF"/><rect x="125" y="12" width="60" height="8" fill="#C19655"/><g fill="#F3EADF" font-size="10" font-family="sans-serif" text-anchor="middle"><text x="5" y="34">0</text><text x="35" y="34">1</text><text x="65" y="34">2</text><text x="125" y="34">4</text><text x="186" y="34" text-anchor="end">6M</text></g></svg>
@@ -431,7 +431,8 @@ function openEv(id){
    (e.doc?'<tr><th>來源公文</th><td>'+docLink(e)+'</td></tr>':'')+'</table><div class="acts">'+
    (canSign(e)?(mySign(e.id)?'<button class="btn solid" onclick="openSign(\''+e.id+'\')">修改報名</button><button class="btn" onclick="cancelSign(\''+e.id+'\',\'ev\')">'+(mySign(e.id).w?'取消候補':'取消報名')+'</button>':'<button class="btn solid" onclick="openSign(\''+e.id+'\')">'+(isFull(e)?'登記候補':'我要報名')+'</button>')+(e.signup.guest?'<button class="btn" onclick="openGuest(\''+e.id+'\')">非會員報名</button>':''):(e.signup&&e.signup.type==='internal'?'<span class="err" style="margin:0">報名已結束</span>':''))+
    (e.signup&&e.signup.url&&e.date>=TODAY?'<a class="btn solid" href="'+esc(e.signup.url)+'" target="_blank" rel="noopener">'+(e.signup.type==='form'?'開啟 Google 表單報名':'開啟報名網頁')+'</a>':'')+
-   '<a class="btn" href="'+gcal(e)+'" target="_blank" rel="noopener">加到 Google 行事曆</a><button class="btn" onclick="closeDlg()">關閉</button></div>');
+   '<a class="btn" href="'+gcal(e)+'" target="_blank" rel="noopener">加到 Google 行事曆</a><button class="btn" onclick="closeDlg()">關閉</button></div>'+
+   (getStaff()?'<div class="acts" style="border-top:1.2px dashed var(--line);padding-top:10px"><span style="align-self:center;font-weight:700">幹部：</span><button class="btn" onclick="eventForm(\''+e.id+'\')">編輯活動</button>'+(e.signup&&e.signup.type==='internal'?'<button class="btn" onclick="staffRoster(\''+e.id+'\')">報名名單</button><button class="btn" onclick="staffProxy(\''+e.id+'\')">代為報名</button>':'')+'</div>':''));
 }
 
 /* ── 會員身分：第一次輸入名錄編號，這台裝置之後自動認得 ── */
@@ -442,6 +443,7 @@ function forgetMe(){localStorage.removeItem(ME_KEY);showMe();render()}
 function showMe(){
   const me=getMe();
   $('meBtn').innerHTML=me?esc(me.name)+' 建築師':'建築師登入';
+  const sf=getStaff(); $('staffBtn').innerHTML=sf?'幹部專區（'+esc(sf.name)+'）':'幹部專區'; $('staffBtn').classList.toggle('solid',!!sf);
   $('welcome').innerHTML=(!me&&!sessionStorage.getItem('hcaa_skip'))?
    '<div class="welcome"><div><b>建築師您好</b>：第一次使用請輸入公會名錄 3 碼編號，這台裝置之後就會自動認得您，報名不用再選名字。</div>'+
    '<div class="wf"><input id="wNo" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例：070"><button class="btn solid" onclick="AFTER=null;whoami($(\'wNo\').value,\'wMsg\')">確認</button><button class="btn" onclick="sessionStorage.setItem(\'hcaa_skip\',1);showMe()">先看看</button></div><div id="wMsg" style="flex-basis:100%"></div></div>':'';
@@ -588,7 +590,168 @@ function copyLine(){
   if(navigator.clipboard) navigator.clipboard.writeText(s).then(done,()=>done()); else done();
 }
 function openSub(){dlg('訂閱通知','<h3>訂閱每日早報通知</h3><table><tr><th>Android</th><td>按「開啟通知」，每天早上手機會跳出當天的公會早報。</td></tr><tr><th>iPhone</th><td>先在 Safari 按「分享」→「加入主畫面」，再從桌面圖示打開本頁，按「開啟通知」。</td></tr></table><div class="note">通知功能準備中，開放後會在 LINE 群組公告。</div><div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>')}
-function openAdmin(){dlg('幹部專區','<h3>幹部專區</h3><table><tr><th>做什麼</th><td>新增、修改活動；看報名名單；改公告</td></tr><tr><th>怎麼進</th><td>用自己的 Google 帳號開啟公會行事曆試算表（需先由管理員加入共用）。試算表上方選單「公會行事曆」可以用表單新增活動。</td></tr><tr><th>LINE 裡</th><td>LINE 內建瀏覽器不能登入 Google，請改用手機瀏覽器或電腦開啟。</td></tr></table><div class="acts"><a class="btn solid" href="'+CFG.SHEET+'?openExternalBrowser=1" target="_blank" rel="noopener">開啟公會行事曆試算表</a><button class="btn" onclick="closeDlg()">關閉</button></div>')}
+/* ═══ 幹部專區：名錄編號＋個人幹部密碼（密碼由管理員在試算表「設定幹部密碼」設定） ═══ */
+const STAFF_KEY='hcaa_staff';
+let SEV=[], SMEM=null, SROS=null;
+const CITIES=['新竹縣','新竹市','臺北市','新北市','桃園市','苗栗縣','臺中市','基隆市','線上','書面回覆'];
+function getStaff(){try{const s=JSON.parse(localStorage.getItem(STAFF_KEY));return s&&s.token?s:null}catch(e){return null}}
+function spost(o){const s=getStaff();return post(Object.assign({token:s?s.token:''},o)).then(r=>{if(!r.ok&&/重新登入/.test(r.error||'')){localStorage.removeItem(STAFF_KEY);showMe()}return r})}
+function errBox(m){return '<div class="err">'+esc(m)+'</div>'}
+function sFail(){dlg('幹部專區',errBox('網路連線失敗，請再試一次')+'<div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>')}
+function openAdmin(){if(!needLive('幹部專區'))return;getStaff()?staffHome():staffLogin()}
+function staffLogin(){
+  dlg('幹部專區',`<h3>幹部登入</h3>
+   <div class="row"><label>名錄編號</label><input id="kNo" inputmode="numeric" maxlength="3" autocomplete="username" value="${esc((getMe()||{}).no||'')}"></div>
+   <div class="row"><label>幹部密碼</label><input id="kPw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doStaffLogin()"></div>
+   <div id="kMsg"></div>
+   <div class="acts"><button class="btn solid" id="kGo" onclick="doStaffLogin()">登入</button><button class="btn" onclick="closeDlg()">關閉</button></div>
+   <div class="hint">幹部密碼由管理員設定；登入後可以自己改。這台裝置 30 天內不用再登入，共用電腦用完請按「登出」。</div>`);
+  setTimeout(()=>{const x=$($('kNo').value?'kPw':'kNo');if(x)x.focus()},50);
+}
+function doStaffLogin(){
+  $('kGo').disabled=true;$('kMsg').innerHTML='<div class="note">登入中…</div>';
+  post({action:'staffLogin',no:$('kNo').value,pw:$('kPw').value}).then(r=>{
+    if(!r.ok){$('kMsg').innerHTML=errBox(r.error);$('kGo').disabled=false;return}
+    localStorage.setItem(STAFF_KEY,JSON.stringify(Object.assign({token:r.token},r.staff)));showMe();staffHome('歡迎，'+r.staff.name+(r.staff.title?' '+r.staff.title:''));
+  }).catch(()=>{$('kMsg').innerHTML=errBox('網路連線失敗，請再試一次');$('kGo').disabled=false});
+}
+function loadSEV(){return spost({action:'staffEvents'}).then(r=>{if(!r.ok)throw new Error(r.error);SEV=r.events;return SEV})}
+function stTag(s){return s==='公開'?'':'<span class="tag" style="background:'+(s==='取消'?'#F7E6E6':'#FFF2CC')+';border:1px solid var(--line)">'+esc(s)+'</span>'}
+function staffHome(msg){
+  const s=getStaff(); if(!s){staffLogin();return}
+  dlg('幹部專區','<div class="note">讀取中…</div>');
+  loadSEV().then(()=>{
+    const up=SEV.filter(e=>(e.end_date||e.date)>=TODAY), past=SEV.filter(e=>(e.end_date||e.date)<TODAY).reverse();
+    const row=e=>`<tr><td class="num">${roc(e.date)}${e.time?'<br>'+e.time:''}</td><td>${tagCat(e.cat)} ${esc(e.title)}${stTag(e.status)}${e.signup==='本網頁'?'<br>網頁報名 <b>'+n0(e.count)+'</b> 人'+(e.quota?'／名額 '+n0(e.quota):''):(e.signup!=='無'?'<br>報名：'+esc(e.signup):'')}</td>
+      <td><button class="btn" onclick="eventForm('${e.id}')">編輯</button>${e.signup==='本網頁'?' <button class="btn" onclick="staffRoster(\''+e.id+'\')">名單</button>':''}</td></tr>`;
+    const tb=L=>'<table class="mine"><tr><th>日期</th><th>活動</th><th></th></tr>'+(L.length?L.map(row).join(''):'<tr><td colspan="3">沒有活動</td></tr>')+'</table>';
+    dlg('幹部專區',`<h3>${esc(s.name)} ${esc(s.title||'')}<span style="font-size:15px;font-weight:500">｜幹部專區</span></h3>${msg?'<div class="ok">'+esc(msg)+'</div>':''}
+      <div class="acts" style="margin-top:6px"><button class="btn solid" onclick="eventForm('','signup')">＋ 新增報名活動</button><button class="btn" onclick="eventForm('','plain')">＋ 新增一般活動</button><button class="btn" onclick="staffProxy('')">代為報名</button></div>
+      <h3 style="font-size:17px;margin-top:16px">近期與未來活動（${up.length}）</h3>${tb(up)}
+      ${past.length?'<details><summary style="cursor:pointer;font-weight:700">近 60 天已結束（'+past.length+'）</summary>'+tb(past)+'</details>':''}
+      <div class="acts"><button class="btn" onclick="staffPw()">改我的幹部密碼</button><a class="btn" href="${CFG.SHEET}" target="_blank" rel="noopener">開啟試算表</a><button class="btn" onclick="staffLogout()">登出</button><button class="btn" onclick="closeDlg()">關閉</button></div>`);
+  }).catch(e=>{if(!getStaff())staffLogin();else dlg('幹部專區',errBox(e.message||'讀取失敗')+'<div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>')});
+}
+
+/* ── 新增／修改活動 ── */
+function eventForm(id,kind){
+  const go=()=>{
+    const e=id?SEV.find(x=>x.id===id):null;
+    if(id&&!e){dlg('幹部專區',errBox('找不到這個活動')+'<div class="acts"><button class="btn" onclick="staffHome()">返回</button></div>');return}
+    const v=e||{cat:'公會',status:'公開',city:'新竹縣',region:'本會',signup:kind==='signup'?'本網頁':'無',date:'',quota:''};
+    const opt=(L,cur)=>L.map(x=>'<option'+(x===cur?' selected':'')+'>'+x+'</option>').join('');
+    const R=(lab,inner,hint)=>'<div class="row"><label>'+lab+'</label>'+inner+(hint?'<div class="hint">'+hint+'</div>':'')+'</div>';
+    const two=(a,b)=>'<div style="display:flex;gap:8px">'+a+b+'</div>';
+    dlg(e?'修改活動':'新增活動',`<h3>${e?'修改活動':(kind==='signup'?'新增報名活動':'新增活動')}</h3>
+     ${R('類別','<select id="fCat">'+opt(['公會','社團','公文'],v.cat)+'</select>','公會：會議、聯誼、尾牙；社團：書法、太極等；公文：外單位課程、報名、要回覆的事項')}
+     ${R('標題 ＊','<input id="fTitle" maxlength="80" value="'+esc(v.title||'')+'">')}
+     ${R('日期 ＊',two('<input id="fDate" type="date" value="'+esc(v.date)+'">','<input id="fEndDate" type="date" title="跨日活動才填" value="'+esc(v.end_date||'')+'">'),'跨日活動才填右邊的結束日')}
+     ${R('時間',two('<input id="fTime" type="time" value="'+esc(v.time||'')+'">','<input id="fEndTime" type="time" value="'+esc(v.end_time||'')+'">'),'開始、結束')}
+     ${R('縣市','<input id="fCity" list="cityL" value="'+esc(v.city||'')+'"><datalist id="cityL">'+CITIES.map(c=>'<option value="'+c+'">').join('')+'</datalist>')}
+     ${R('新竹標示','<select id="fRegion">'+opt(['本會','新竹縣','新竹市','外縣市'],v.region||'外縣市')+'</select>','本會、新竹縣、新竹市會出現在早報「新竹縣市要注意」')}
+     ${R('地點','<input id="fPlace" value="'+esc(v.place||'')+'" placeholder="例：竹北市 中興里活動中心">')}
+     ${R('主辦','<input id="fOrg" value="'+esc(v.org||'')+'">')}
+     ${R('說明','<textarea id="fNote" rows="3">'+esc(v.note||'')+'</textarea>')}
+     ${R('報名方式','<select id="fSignup" onchange="sgRows()">'+opt(['無','本網頁','Google 表單','外部'],v.signup||'無')+'</select>','本網頁：會員在這個網頁報名；Google 表單：貼表單網址')}
+     <div id="sgBox">
+     ${R('名額',two('<input id="fQuota" type="number" min="0" placeholder="不限可空白" value="'+esc(v.quota||'')+'">','<input id="fRegEnd" type="date" title="報名截止日" value="'+esc(v.reg_end||'')+'">'),'左：名額（額滿自動改候補）；右：報名截止日')}
+     <div class="row" id="gstRow"><label><input type="checkbox" id="fGuest" style="width:auto"${v.guest?' checked':''}> 開放非會員（事務所同仁、來賓）報名</label></div>
+     ${R('報名說明','<input id="fSText" value="'+esc(v.signup_text||'')+'" placeholder="例：請於 1/10 前報名，費用當天繳交">')}
+     <div id="urlRow">${R('報名網址','<input id="fSUrl" value="'+esc(v.signup_url||'')+'" placeholder="https://…">')}</div>
+     </div>
+     <div class="row"><label><input type="checkbox" id="fDue" style="width:auto"${v.due?' checked':''}> 這是截止日（回覆、報名截止），不是活動</label></div>
+     <details${v.doc?' open':''}><summary style="cursor:pointer;font-weight:700">公文（選填）</summary>
+     ${R('公文文號','<input id="fDoc" value="'+esc(v.doc||'')+'">')}${R('公文連結','<input id="fDocUrl" value="'+esc(v.doc_url||'')+'" placeholder="https://hccarch.org.tw/…pdf">')}</details>
+     ${R('狀態','<select id="fStatus">'+opt(['公開','草稿','取消'],v.status||'公開')+'</select>','公開：網頁看得到；草稿：先不公開；取消：活動取消（網頁不顯示，報名紀錄保留）')}
+     <div id="fMsg"></div>
+     <div class="acts"><button class="btn solid" id="fGo" onclick="saveEv('${e?e.id:''}')">${e?'儲存修改':'新增'}</button><button class="btn" onclick="staffHome()">返回</button></div>`);
+    sgRows();
+  };
+  if(id&&!SEV.find(x=>x.id===id)){dlg('幹部專區','<div class="note">讀取中…</div>');loadSEV().then(go).catch(()=>staffLogin())}else go();
+}
+function sgRows(){const v=$('fSignup').value;$('sgBox').style.display=v==='無'?'none':'block';$('urlRow').style.display=(v==='Google 表單'||v==='外部')?'block':'none';$('gstRow').style.display=v==='本網頁'?'block':'none'}
+function saveEv(id){
+  const f={id,cat:$('fCat').value,title:$('fTitle').value.trim(),date:$('fDate').value,end_date:$('fEndDate').value,time:$('fTime').value,end_time:$('fEndTime').value,
+    city:$('fCity').value.trim(),region:$('fRegion').value,place:$('fPlace').value,org:$('fOrg').value,note:$('fNote').value,signup:$('fSignup').value,
+    quota:$('fQuota').value,reg_end:$('fRegEnd').value,guest:$('fGuest').checked,signup_text:$('fSText').value,signup_url:$('fSUrl').value,
+    due:$('fDue').checked,doc:$('fDoc').value,doc_url:$('fDocUrl').value,status:$('fStatus').value};
+  if(!f.title||!f.date){$('fMsg').innerHTML=errBox('請填標題和日期');return}
+  if(f.status==='取消'&&!confirm('確定把「'+f.title+'」改成取消？網頁上將不再顯示。'))return;
+  $('fGo').disabled=true;$('fMsg').innerHTML='<div class="note">儲存中…</div>';
+  spost({action:'staffSave',ev:f}).then(async r=>{
+    if(!r.ok){$('fMsg').innerHTML=errBox(r.error);$('fGo').disabled=false;return}
+    await load(); staffHome((r.updated?'已儲存修改：':'已新增：')+f.title+(f.status==='公開'?'（網頁已經看得到）':'（'+f.status+'）'));
+  }).catch(()=>{$('fMsg').innerHTML=errBox('網路連線失敗，請再試一次');$('fGo').disabled=false});
+}
+
+/* ── 報名名單、統計、取消某人 ── */
+function staffRoster(id){
+  dlg('報名名單','<div class="note">讀取中…</div>');
+  spost({action:'staffList',id}).then(d=>{
+    if(!d.ok){dlg('報名名單',errBox(d.error)+'<div class="acts"><button class="btn" onclick="staffHome()">返回</button></div>');return}
+    SROS={id,rows:[...d.rows,...d.wait.map(o=>Object.assign({w:1},o))]};
+    const meal=d.cat==='公會';
+    dlg('報名名單',`<h3>${esc(d.title)}</h3><div class="ok" style="margin-top:0">已報名 <b>${d.st.本人}</b> 位，含同行共 <b>${d.total}</b> 人${d.quota?'（名額 '+d.quota+' 人）':''}${d.wait.length?'，候補 '+d.wait.length+' 位':''}${meal?'<br>用餐：葷 '+d.st.葷+'、素 '+d.st.素+'、不用餐 '+d.st.不用餐+(d.st.未填?'、未填 '+d.st.未填:''):''}</div>
+      <table class="mine"><tr><th>序</th><th>姓名</th><th>同行</th>${meal?'<th>用餐</th>':''}<th>備註</th><th></th></tr>
+      ${SROS.rows.length?SROS.rows.map((o,i)=>`<tr${o.w?' style="background:#FFF2CC"':''}><td>${o.w?'候補':(i+1)}</td><td><b>${esc(o.name)}</b><br><span style="font-size:13px">${esc(o.office)}｜${esc(o.kind)}${o.phone?'｜'+esc(o.phone):''}</span></td><td>${o.extra}</td>${meal?'<td>'+esc(o.diet)+'</td>':''}<td>${esc(o.note)}</td><td><button class="btn" onclick="staffCancel(${i})">取消</button></td></tr>`).join(''):'<tr><td colspan="6">還沒有人報名</td></tr>'}</table>
+      <textarea id="rTxt" rows="5" readonly>${esc(d.text)}</textarea>
+      <div class="acts"><button class="btn solid" onclick="copyRos()">複製名單貼到 LINE</button><button class="btn" onclick="staffProxy('${id}')">代為報名</button><button class="btn" onclick="staffHome()">返回</button></div>`);
+  }).catch(sFail);
+}
+function copyRos(){const x=$('rTxt');x.select();const ok=()=>alert('已複製，打開 LINE 貼上即可');if(navigator.clipboard)navigator.clipboard.writeText(x.value).then(ok,()=>{document.execCommand('copy');ok()});else{document.execCommand('copy');ok()}}
+function staffCancel(i){
+  const o=SROS.rows[i]; if(!confirm('確定取消「'+o.name+'」的'+(o.w?'候補':'報名')+'？'))return;
+  spost({action:'staffCancel',id:SROS.id,name:o.name}).then(async r=>{
+    if(!r.ok){alert(r.error);return}
+    if(r.promoted&&r.promoted.length)alert('候補遞補：'+r.promoted.join('、'));
+    await load(); staffRoster(SROS.id);
+  }).catch(sFail);
+}
+
+/* ── 幹部代為報名（會員含沒有編號的、非會員） ── */
+function staffProxy(id){
+  dlg('代為報名','<div class="note">讀取中…</div>');
+  Promise.all([SMEM?SMEM:spost({action:'staffMembers'}).then(r=>{if(!r.ok)throw new Error(r.error);return SMEM=r.members}),SEV.length?SEV:loadSEV()]).then(([M])=>{
+    const L=SEV.filter(e=>e.signup==='本網頁'&&e.status==='公開'&&(e.end_date||e.date)>=TODAY);
+    if(!L.length){dlg('代為報名',errBox('目前沒有開放本網頁報名的活動')+'<div class="acts"><button class="btn" onclick="staffHome()">返回</button></div>');return}
+    dlg('代為報名',`<h3>代為報名</h3>
+     <div class="row"><label>活動</label><select id="pEv">${L.map(e=>'<option value="'+e.id+'"'+(e.id===id?' selected':'')+'>'+md(e.date)+' '+esc(e.title)+'</option>').join('')}</select></div>
+     <div class="row"><label><input type="radio" name="pK" value="member" checked style="width:auto" onchange="pKind()"> 會員</label><label><input type="radio" name="pK" value="guest" style="width:auto" onchange="pKind()"> 非會員（同仁、來賓）</label></div>
+     <div id="pM" class="row"><label>會員</label><select id="pMem"><option value="">請選擇</option>${M.map(m=>'<option value="'+esc(m.name)+'">'+esc(m.name)+'（'+(m.no||'無編號')+'）'+esc(m.office)+'</option>').join('')}</select></div>
+     <div id="pG" style="display:none"><div class="row"><label>姓名</label><input id="pName"></div><div class="row"><label>單位</label><input id="pOrg"></div><div class="row"><label>電話</label><input id="pPhone" inputmode="tel"></div></div>
+     <div class="row"><label>同行人數（不含本人）</label><input id="pX" type="number" min="0" max="20" value="0"></div>
+     <div class="row"><label>用餐（餐會才填）</label><select id="pD"><option value="">不用填</option><option>葷</option><option>素</option><option>不用餐</option></select></div>
+     <div class="row"><label>備註</label><input id="pR"></div>
+     <div class="row"><label><input type="checkbox" id="pW" style="width:auto" checked> 額滿時登記候補</label></div>
+     <div id="pMsg"></div>
+     <div class="acts"><button class="btn solid" id="pGo" onclick="doProxy()">送出</button><button class="btn" onclick="staffHome()">返回</button></div>
+     <div class="hint">同一人同一活動再送一次就是修改。報名截止後幹部仍可代報。</div>`);
+  }).catch(e=>{if(!getStaff())staffLogin();else sFail()});
+}
+function pKind(){const g=document.querySelector('input[name=pK]:checked').value==='guest';$('pG').style.display=g?'block':'none';$('pM').style.display=g?'none':'block'}
+function doProxy(){
+  const f={ev:$('pEv').value,kind:document.querySelector('input[name=pK]:checked').value,member:$('pMem').value,name:$('pName').value,org:$('pOrg').value,phone:$('pPhone').value,extra:$('pX').value,diet:$('pD').value,note:$('pR').value,wait:$('pW').checked};
+  $('pGo').disabled=true;$('pMsg').innerHTML='<div class="note">送出中…</div>';
+  spost({action:'staffProxy',f}).then(async r=>{
+    $('pGo').disabled=false;
+    if(!r.ok){$('pMsg').innerHTML=errBox(r.error);return}
+    $('pMsg').innerHTML='<div class="ok">'+esc(r.msg)+'。可以繼續代報下一位。</div>';
+    ['pName','pOrg','pPhone','pR'].forEach(k=>$(k).value='');$('pX').value=0;$('pMem').value='';
+    load();
+  }).catch(()=>{$('pGo').disabled=false;$('pMsg').innerHTML=errBox('網路連線失敗，請再試一次')});
+}
+
+/* ── 改密碼、登出 ── */
+function staffPw(){
+  dlg('改幹部密碼',`<h3>改我的幹部密碼</h3><div class="row"><label>新密碼（至少 6 個字）</label><input id="wP1" type="password" autocomplete="new-password"></div><div class="row"><label>再輸入一次</label><input id="wP2" type="password" autocomplete="new-password"></div><div id="wMsg2"></div>
+   <div class="acts"><button class="btn solid" id="wGo" onclick="doPw()">儲存</button><button class="btn" onclick="staffHome()">返回</button></div><div class="hint">改完後，其他裝置要用新密碼重新登入；這台裝置不用。</div>`);
+}
+function doPw(){
+  if($('wP1').value!==$('wP2').value){$('wMsg2').innerHTML=errBox('兩次密碼不一樣');return}
+  $('wGo').disabled=true;
+  spost({action:'staffPw',pw:$('wP1').value}).then(r=>{if(!r.ok){$('wMsg2').innerHTML=errBox(r.error);$('wGo').disabled=false;return}staffHome('幹部密碼已更改')}).catch(sFail);
+}
+function staffLogout(){spost({action:'staffLogout'}).catch(()=>{});localStorage.removeItem(STAFF_KEY);SEV=[];SMEM=null;showMe();closeDlg()}
 
 /* ── 人次：同一台裝置 30 分鐘內只算一次；本機檔案測試不計 ── */
 function hit(){
