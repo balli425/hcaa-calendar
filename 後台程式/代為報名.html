@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><base target="_top">
+<style>
+  body{font:15px "Noto Sans HK","Microsoft JhengHei",sans-serif;color:#222;margin:0;padding:4px 6px}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid #444;padding:5px 7px;text-align:left;vertical-align:top}
+  th{background:#F3EADF;width:96px;font-weight:600;white-space:nowrap}
+  input,select,textarea{font:inherit;width:100%;box-sizing:border-box;padding:4px;border:1px solid #777;border-radius:4px}
+  input[type=checkbox],input[type=radio]{width:auto}
+  .acts{margin-top:10px;display:flex;gap:8px}
+  button{font:inherit;padding:7px 16px;border-radius:6px;border:1px solid #774717;background:#fff;color:#774717;cursor:pointer}
+  button.solid{background:#774717;color:#fff}
+  #msg{margin-top:8px;font-weight:600}
+  .err{color:#A94343}.ok{color:#3F6B33}
+  .hint{font-size:13px;color:#333}
+  .g{display:none}
+</style></head>
+<body>
+<table>
+  <tr><th>活動</th><td><select id="ev"><option value="">讀取中…</option></select><div class="hint" id="evInfo"></div></td></tr>
+  <tr><th>報名人</th><td><label><input type="radio" name="kind" value="member" checked> 會員</label>　<label><input type="radio" name="kind" value="guest"> 非會員（同仁、來賓）</label></td></tr>
+  <tr class="m"><th>會員</th><td><select id="member"></select><div class="hint">名冊上沒有編號的會員也可以選</div></td></tr>
+  <tr class="g"><th>姓名</th><td><input id="name"></td></tr>
+  <tr class="g"><th>單位</th><td><input id="org" placeholder="例：○○建築師事務所"></td></tr>
+  <tr class="g"><th>電話</th><td><input id="phone" placeholder="例：0912345678"></td></tr>
+  <tr><th>同行人數</th><td><input id="extra" type="number" min="0" max="20" value="0"><div class="hint">不含本人</div></td></tr>
+  <tr><th>用餐</th><td><select id="diet"><option value="">（不是餐會可不填）</option><option>葷</option><option>素</option><option>不用餐</option></select></td></tr>
+  <tr><th>備註</th><td><input id="note"></td></tr>
+  <tr><th>額滿時</th><td><label><input type="checkbox" id="wait"> 額滿時登記候補</label></td></tr>
+</table>
+<div class="hint" style="margin-top:6px">同一人同一活動再送一次，就是修改原本的報名。要取消，請到「報名」分頁把狀態改成「取消」，候補會自動遞補。</div>
+<div class="acts"><button class="solid" id="go" onclick="go()">送出</button><button onclick="google.script.host.close()">關閉</button></div>
+<div id="msg"></div>
+<script>
+const $=id=>document.getElementById(id);
+let D={events:[],members:[]};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function kind(){return document.querySelector('input[name=kind]:checked').value}
+document.querySelectorAll('input[name=kind]').forEach(x=>x.onchange=()=>{
+  const g=kind()==='guest';document.querySelectorAll('.g').forEach(r=>r.style.display=g?'table-row':'none');document.querySelectorAll('.m').forEach(r=>r.style.display=g?'none':'table-row');
+});
+function info(){const e=D.events.find(x=>x.id===$('ev').value);$('evInfo').textContent=e?('目前已報名 '+e.count+' 人'+(e.quota?'（名額 '+e.quota+' 人）':'')):''}
+$('ev').onchange=info;
+google.script.run.withSuccessHandler(d=>{
+  D=d;
+  $('ev').innerHTML=d.events.length?d.events.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.label)+'</option>').join(''):'<option value="">目前沒有開放本網頁報名的活動</option>';
+  $('member').innerHTML='<option value="">請選擇</option>'+d.members.map(m=>'<option value="'+esc(m.name)+'">'+esc(m.name)+'（'+(m.no||'無編號')+'）'+esc(m.office)+'</option>').join('');
+  info();
+}).withFailureHandler(e=>{$('msg').className='err';$('msg').textContent=e.message}).代報資料();
+function go(){
+  const f={ev:$('ev').value,kind:kind(),member:$('member').value,name:$('name').value,org:$('org').value,phone:$('phone').value,extra:$('extra').value,diet:$('diet').value,note:$('note').value,wait:$('wait').checked};
+  $('go').disabled=true;$('msg').className='';$('msg').textContent='送出中…';
+  google.script.run.withSuccessHandler(s=>{
+    $('msg').className='ok';$('msg').textContent=s+'。可以繼續代報下一位。';$('go').disabled=false;
+    ['name','org','phone','note'].forEach(k=>$(k).value='');$('extra').value=0;$('member').value='';
+    google.script.run.withSuccessHandler(d=>{D.events=d.events;info()}).代報資料();
+  }).withFailureHandler(e=>{$('msg').className='err';$('msg').textContent=e.message;$('go').disabled=false}).幹部代報名(f);
+}
+</script>
+</body></html>

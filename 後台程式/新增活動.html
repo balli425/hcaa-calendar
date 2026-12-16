@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html><head><base target="_top">
+<style>
+  body{font:15px "Noto Sans HK","Microsoft JhengHei",sans-serif;color:#222;margin:0;padding:4px 6px}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid #444;padding:5px 7px;text-align:left;vertical-align:top}
+  th{background:#F3EADF;width:96px;font-weight:600;white-space:nowrap}
+  input,select,textarea{font:inherit;width:100%;box-sizing:border-box;padding:4px;border:1px solid #777;border-radius:4px}
+  input[type=checkbox]{width:auto}
+  .row2{display:flex;gap:6px}
+  .need{color:#A94343}
+  .acts{margin-top:10px;display:flex;gap:8px}
+  button{font:inherit;padding:7px 16px;border-radius:6px;border:1px solid #774717;background:#fff;color:#774717;cursor:pointer}
+  button.solid{background:#774717;color:#fff}
+  #msg{margin-top:8px;font-weight:600}
+  .err{color:#A94343}.ok{color:#3F6B33}
+  .hint{font-size:13px;color:#333}
+</style></head>
+<body>
+<table>
+  <tr><th>類別 <span class="need">＊</span></th><td>
+    <select id="cat"><option value="">請選擇</option><option>公會</option><option>社團</option><option>公文</option></select>
+    <div class="hint">公會：會議、聚餐、尾牙；社團：書法、太極等；公文：外單位課程、報名、要回覆的事項</div></td></tr>
+  <tr><th>標題 <span class="need">＊</span></th><td><input id="title"></td></tr>
+  <tr><th>開始日 <span class="need">＊</span></th><td class="row2"><input id="date" type="date"><span style="align-self:center">到</span><input id="end_date" type="date" title="跨日活動才填"></td></tr>
+  <tr><th>時間</th><td class="row2"><input id="time" type="time"><span style="align-self:center">到</span><input id="end_time" type="time"></td></tr>
+  <tr><th>縣市</th><td class="row2">
+    <select id="city"><option>新竹縣</option><option>新竹市</option><option>臺北市</option><option>新北市</option><option>桃園市</option><option>苗栗縣</option><option>臺中市</option><option>基隆市</option><option>線上</option><option>書面回覆</option><option value="__">其他…</option></select>
+    <input id="city2" placeholder="其他縣市" style="display:none"></td></tr>
+  <tr><th>新竹標示</th><td><select id="region"><option>本會</option><option>新竹縣</option><option>新竹市</option><option selected>外縣市</option></select>
+    <div class="hint">本會、新竹縣、新竹市會在早報「新竹縣市要注意」出現</div></td></tr>
+  <tr><th>地點</th><td><input id="place" placeholder="例：竹北市 中興里活動中心"></td></tr>
+  <tr><th>主辦</th><td><input id="org"></td></tr>
+  <tr><th>說明</th><td><textarea id="note" rows="2"></textarea></td></tr>
+  <tr><th>期限事項</th><td><label><input type="checkbox" id="due"> 這是截止日（回覆、報名截止），不是活動</label></td></tr>
+  <tr><th>報名方式</th><td><select id="signup"><option>無</option><option>本網頁</option><option>外部</option><option>Google 表單</option></select></td></tr>
+  <tr><th>報名說明</th><td><input id="signup_text" placeholder="例：報名表傳真至新竹市建築師公會"></td></tr>
+  <tr><th>報名連結</th><td><input id="signup_url" placeholder="https://…（Google 表單或外部報名網址）"></td></tr>
+  <tr><th>非會員報名</th><td><label><input type="checkbox" id="guest"> 開放非會員（事務所同仁、來賓）在網頁報名（報名方式選「本網頁」才有作用）</label></td></tr>
+  <tr><th>報名截止／名額</th><td class="row2"><input id="reg_end" type="date"><input id="quota" type="number" min="0" placeholder="名額"></td></tr>
+  <tr><th>公文文號</th><td><input id="doc" placeholder="例：1151207-1428"></td></tr>
+  <tr><th>公文連結</th><td><input id="doc_url" placeholder="https://hccarch.org.tw/…pdf"></td></tr>
+  <tr><th>先存草稿</th><td><label><input type="checkbox" id="draft"> 先不公開（狀態存「草稿」）</label></td></tr>
+</table>
+<div class="acts"><button class="solid" id="go" onclick="go()">新增</button><button onclick="google.script.host.close()">關閉</button></div>
+<div id="msg"></div>
+<script>
+const $=id=>document.getElementById(id);
+$('city').onchange=()=>{$('city2').style.display=$('city').value==='__'?'block':'none'};
+function go(){
+  const f={};['cat','title','date','end_date','time','end_time','region','place','org','note','signup','signup_text','signup_url','reg_end','quota','doc','doc_url'].forEach(k=>f[k]=$(k).value);
+  f.city=$('city').value==='__'?$('city2').value:$('city').value;
+  f.due=$('due').checked;f.guest=$('guest').checked;f.draft=$('draft').checked;
+  $('go').disabled=true;$('msg').className='';$('msg').textContent='新增中…';
+  google.script.run.withSuccessHandler(id=>{
+    $('msg').className='ok';$('msg').textContent='已新增（編號 '+id+'）。網頁重新整理就會看到。可以繼續新增下一筆。';
+    ['title','note','place','signup_text','signup_url','doc','doc_url'].forEach(k=>$(k).value='');$('go').disabled=false;
+  }).withFailureHandler(e=>{$('msg').className='err';$('msg').textContent=e.message;$('go').disabled=false}).新增活動(f);
+}
+</script>
+</body></html>

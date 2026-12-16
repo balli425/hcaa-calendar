@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新竹縣建築師公會｜行事曆與每日早報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* ── 設計語彙：建築圖紙（方格底、雙線圖框、剖面索引符號、圖框標題欄、結構軸線圓圈、尺寸線、指北針、比例尺） ── */
+:root{
+  --br:#774717; --br2:#4E2E0E; --gold:#C19655; --ink:#1E1912; --ink2:#3A2E22; --paper:#F2EEE4; --sheet:#FFFDF8; --line:#2A2118;
+  --hc:#A94343; --hcbg:#F8E9E7;
+  --c-公會:#774717; --b-公會:#F3EADF;
+  --c-社團:#3F7F97; --b-社團:#E4F0F5;
+  --c-公文:#5D7A4C; --b-公文:#E8F0E3;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:"Noto Sans HK","Microsoft JhengHei","PingFang TC",sans-serif;font-size:16px;line-height:1.6;
+  background-color:var(--paper);
+  background-image:linear-gradient(rgba(119,71,23,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(119,71,23,.10) 1px,transparent 1px),
+                   linear-gradient(rgba(119,71,23,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(119,71,23,.045) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px}
+a{color:var(--br2)}
+.num{font-variant-numeric:tabular-nums}
+
+/* 刊頭 */
+header.mast{background:var(--sheet);border-bottom:1.5px solid var(--line);position:relative}
+header.mast::after{content:"";position:absolute;left:0;right:0;bottom:-7px;border-bottom:4px solid var(--br)}
+.mast-in{max-width:1160px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo svg{height:62px;width:auto;display:block}
+table.tblock{margin-left:auto;border-collapse:collapse;font-size:13px;min-width:300px}
+table.tblock td{border:1.2px solid var(--line);padding:3px 9px;line-height:1.35}
+table.tblock td.k{background:var(--b-公會);color:var(--br2);font-weight:700;letter-spacing:.15em;width:56px;font-size:12px}
+table.tblock td.v{font-weight:500}
+table.tblock .trial{display:inline-block;background:var(--br);color:#fff;font-size:11px;padding:0 6px;margin-left:6px;letter-spacing:.1em}
+nav.bar{max-width:1160px;margin:0 auto;padding:0 18px 14px;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--br);background:var(--sheet);color:var(--br2);padding:7px 15px;border-radius:2px;font-size:15px;cursor:pointer;font-family:inherit;letter-spacing:.06em;text-decoration:none;display:inline-flex;align-items:center;gap:6px;line-height:1.4}
+.btn:hover{background:var(--b-公會)}
+.btn.solid{background:var(--br);color:#fff}
+.btn.solid:hover{background:var(--br2)}
+.btn:disabled{opacity:.6;cursor:wait}
+
+/* 首頁大標 */
+.hero{max-width:1160px;margin:26px auto 0;padding:0 18px;position:relative}
+.hero .axes{display:flex;justify-content:space-between;padding:0 4px;margin-bottom:-6px}
+.hero .axes span{width:26px;height:26px;border:1.3px solid var(--br);border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--br);background:var(--sheet);position:relative}
+.hero .axes span::after{content:"";position:absolute;top:26px;left:50%;height:150px;border-left:1px dashed rgba(119,71,23,.45);z-index:-1}
+.hero-in{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px 6px 10px}
+.hero .en{font-size:12px;letter-spacing:.28em;color:var(--br);font-weight:700}
+.hero h1{font-family:var(--serif);font-weight:900;font-size:52px;line-height:1.1;margin:6px 0 12px;letter-spacing:.14em;color:var(--ink)}
+.dim{position:relative;border-top:1.3px solid var(--line);padding-top:6px;font-size:14px;letter-spacing:.12em;color:var(--ink2);text-align:center;min-width:280px}
+.dim::before,.dim::after{content:"";position:absolute;top:-8px;width:1.3px;height:15px;background:var(--line);transform:rotate(45deg)}
+.dim::before{left:0}.dim::after{right:0}
+.dim i{position:absolute;top:-13px;width:1.3px;height:13px;background:var(--line)}
+.hero .date{text-align:right}
+.hero .date b{font-family:var(--serif);font-weight:900;font-size:58px;line-height:1;letter-spacing:.02em;color:var(--br)}
+.hero .date div{font-size:14px;letter-spacing:.18em;color:var(--ink2);margin-top:6px}
+
+/* 段落標題：剖面索引符號 */
+.wrap{max-width:1160px;margin:0 auto;padding:10px 18px 30px}
+.sec{display:flex;align-items:center;gap:12px;margin:26px 0 12px}
+.bub{width:54px;height:54px;flex:0 0 54px;border:2px solid var(--line);border-radius:50%;background:var(--sheet);display:grid;grid-template-rows:1fr 1fr;text-align:center;position:relative;font-family:var(--serif)}
+.bub::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid var(--line)}
+.bub b{font-size:16px;align-self:end;padding-bottom:1px}
+.bub i{font-style:normal;font-size:11px;align-self:start;padding-top:3px;letter-spacing:.05em}
+.sec h2{font-family:var(--serif);font-weight:900;font-size:26px;letter-spacing:.12em;margin:0;white-space:nowrap}
+.sec .ln{flex:1;border-top:1.3px solid var(--line);position:relative;min-width:20px}
+.sec .ln::after{content:"";position:absolute;right:-4px;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--line)}
+.sec .sn{font-size:12px;letter-spacing:.25em;color:var(--br);font-weight:700;white-space:nowrap}
+
+/* 圖紙 */
+.sheet{background:var(--sheet);border:1.5px solid var(--line);outline:1px solid var(--line);outline-offset:5px;margin:8px 6px 18px;padding:18px 20px 0;position:relative}
+.sheet .corner{position:absolute;width:14px;height:14px;border-color:var(--br);border-style:solid}
+.sheet .c1{top:-12px;left:-12px;border-width:2px 0 0 2px}.sheet .c2{top:-12px;right:-12px;border-width:2px 2px 0 0}
+.sheet .c3{bottom:-12px;left:-12px;border-width:0 0 2px 2px}.sheet .c4{bottom:-12px;right:-12px;border-width:0 2px 2px 0}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.cols>*,.stack>*{min-width:0}
+.stack{display:flex;flex-direction:column;gap:16px}
+.box{border:1.3px solid var(--line);background:#fff}
+.box h3{margin:0;font-size:16px;letter-spacing:.14em;background:var(--br);color:#fff;padding:5px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.box h3 small{font-size:11px;letter-spacing:.22em;font-weight:500}
+.box .bd{padding:4px 12px 8px}
+.box.today h3{background:var(--hc)}
+.box.dead h3{background:#6B3A2A}
+.box.hsinchu h3{background:var(--hc)}
+.box.hsinchu{background:#FFFBF7}
+.item{padding:8px 0 8px 10px;border-bottom:1px dashed #8E7B66;cursor:pointer;border-left:6px solid transparent;margin:3px 0}
+.item:last-child{border-bottom:0}
+.item .d{font-weight:700;margin-right:6px}
+.item:hover .t{text-decoration:underline}
+.empty{color:var(--ink2);font-style:italic;padding:8px 0}
+.tag{display:inline-block;font-size:12px;padding:0 7px;border-radius:2px;margin-right:4px;vertical-align:1px;white-space:nowrap;line-height:1.6}
+.tag.hc{background:var(--hc);color:#fff}
+.tag.city{background:#fff;border:1px solid var(--line);color:var(--ink);margin-left:6px;margin-right:0}
+.tag.sg{background:#fff;border:1.3px solid var(--br);color:var(--br2);font-weight:700;margin-left:6px}
+table.stamp{width:calc(100% + 40px);margin:18px -20px 0;border-collapse:collapse;font-size:13px}
+table.stamp td{border-top:1.5px solid var(--line);border-left:1.2px solid var(--line);padding:6px 10px;vertical-align:middle}
+table.stamp td:first-child{border-left:0}
+table.stamp td.k{background:var(--b-公會);font-weight:700;letter-spacing:.15em;color:var(--br2);width:62px;font-size:12px}
+table.stamp td.act{text-align:right;width:1%;white-space:nowrap}
+
+/* 分頁、圖例 */
+.tabs{display:flex;gap:0;flex-wrap:wrap;margin:4px 0 12px;border-bottom:1.5px solid var(--line)}
+.tabs button{border:1.5px solid var(--line);border-bottom:0;background:var(--sheet);color:var(--ink);padding:8px 20px;font-size:16px;cursor:pointer;font-family:inherit;letter-spacing:.12em;margin-right:-1.5px;border-radius:0}
+.tabs button.on{background:var(--br);color:#fff;border-color:var(--br)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:4px 0 10px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:22px;height:12px;display:inline-block;border:1px solid var(--line)}
+.sw.holsw{background:#FBEDEA;border-color:var(--hc)}
+.sw.todaysw{background:#FFF2CC;border:2px solid var(--hc)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filters label{font-size:15px;display:inline-flex;gap:5px;align-items:center;border:1.3px solid var(--line);background:var(--sheet);padding:4px 11px;cursor:pointer}
+
+/* 月曆：星期用軸線圓圈 */
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.calhead h3{margin:0 8px;font-family:var(--serif);font-weight:900;font-size:24px;letter-spacing:.08em;min-width:190px;text-align:center}
+table.cal{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;border:1.5px solid var(--line)}
+table.cal th{background:var(--sheet);padding:8px 2px 6px;border:1.2px solid var(--line);border-bottom:1.5px solid var(--line)}
+.gb{width:30px;height:30px;border:1.5px solid var(--line);border-radius:50%;display:inline-grid;place-items:center;font-family:var(--serif);font-weight:900;font-size:14px;background:#fff}
+th.we .gb{border-color:var(--hc);color:var(--hc)}
+table.cal td{border:1px solid #5C4B3A;vertical-align:top;height:108px;padding:4px;font-size:13px}
+table.cal td.out{background:repeating-linear-gradient(135deg,#F6F2EA 0 6px,#EFE9DD 6px 7px)}
+table.cal td.out .n{color:#5B4A3A}
+table.cal td.hol{background:#FBEDEA}
+table.cal td.hol .n{color:var(--hc)}
+table.cal td.today{background:#FFF2CC;outline:3px solid var(--hc);outline-offset:-3px}
+table.cal td.today .n::after{content:"今天";margin-left:6px;font-size:12px;font-family:var(--sans);background:var(--hc);color:#fff;padding:0 5px;vertical-align:2px}
+table.cal th.tw{background:#FFF2CC}
+table.cal th.tw .gb{background:var(--hc);border-color:var(--hc);color:#fff}
+.hd{display:block;font-size:12px;line-height:1.35;margin-top:1px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd.off{color:var(--hc)}
+.hd.fest{color:var(--br)}
+.item.holi{cursor:default;border-left-color:var(--hc)!important;background:#FBEDEA}
+.item.holi.fest{border-left-color:var(--br)!important;background:#FFF2CC}
+.nm.w{border-style:dashed;background:#FFF2CC}
+table.cal .n{font-weight:700;font-size:14px;font-family:var(--serif)}
+.ev{display:block;margin-top:3px;padding:1px 5px;cursor:pointer;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;border-radius:1px}
+.ev.open::after{content:" ✎"}
+
+/* 清單 */
+table.list{width:100%;border-collapse:collapse;background:#fff;border:1.5px solid var(--line)}
+table.list th,table.list td{border:1px solid #5C4B3A;padding:8px 10px;text-align:left;vertical-align:top;font-size:15px}
+table.list th{background:var(--br);color:#fff;font-weight:700;letter-spacing:.1em;border-color:var(--br2)}
+table.list tr.past td{background:#F4F0E8}
+table.list tr.hcrow td:first-child{box-shadow:inset 5px 0 0 var(--hc)}
+table.list tr{cursor:pointer}
+table.list tr:hover td{background:#F6EFE3}
+.yr{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.yr .m{background:#fff;border:1.3px solid var(--line);padding:0 0 6px}
+.yr .m h4{margin:0 0 4px;background:var(--b-公會);border-bottom:1.3px solid var(--line);padding:4px 10px;font-family:var(--serif);letter-spacing:.1em;color:var(--br2)}
+.yr .m .item,.yr .m .empty{margin-left:10px;margin-right:10px}
+.m-show{display:none}
+
+/* 視窗 */
+.mask{position:fixed;inset:0;background:rgba(30,25,18,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.mask.on{display:flex}
+.dlg{background:var(--sheet);border:1.5px solid var(--line);outline:1px solid var(--line);outline-offset:4px;max-width:600px;width:100%;max-height:88vh;overflow:auto;padding:0 20px 18px}
+.dlg .dh{margin:0 -20px 12px;background:var(--br);color:#fff;padding:9px 20px;font-size:13px;letter-spacing:.2em;display:flex;justify-content:space-between}
+.dlg h3{margin:6px 0 10px;font-family:var(--serif);font-weight:900;font-size:21px;letter-spacing:.04em}
+.dlg table{width:100%;border-collapse:collapse;margin:8px 0}
+.dlg th,.dlg td{border:1.2px solid var(--line);padding:6px 9px;text-align:left;font-size:15px;vertical-align:top}
+.dlg th{width:92px;background:var(--b-公會);color:var(--br2);font-weight:700}
+.dlg table.mine th{width:auto}
+.dlg .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dlg select,.dlg input,.dlg textarea{font-size:16px;padding:7px;border:1.3px solid var(--line);border-radius:2px;width:100%;font-family:inherit;background:#fff}
+.dlg .row{margin:9px 0}
+.dlg .row label{display:block;font-weight:700;margin-bottom:3px}
+.dlg .hint{font-size:14px;color:var(--ink2)}
+.ok{background:#E8F0E3;border:1.3px solid #3F6B33;color:#1F4019;padding:8px 10px;margin-top:8px}
+.err{background:#F7E6E6;border:1.3px solid #A23B3B;color:#7A1F1F;padding:8px 10px;margin-top:8px}
+.note{background:#FFF6DA;border:1.3px solid #B8912F;color:#4A3800;padding:8px 12px;margin:10px 0;font-size:14px}
+#welcome{max-width:1160px;margin:0 auto;padding:0 18px}
+.welcome{margin-top:20px;background:#fff;border:1.5px solid var(--br);outline:1px solid var(--br);outline-offset:3px;padding:10px 14px;display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
+.welcome .wf{display:flex;gap:6px}
+.welcome input{width:96px;font-size:16px;padding:6px;border:1.3px solid var(--line);font-family:inherit}
+.names{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.nm{border:1px solid var(--line);padding:0 8px;background:#fff;font-size:14px;line-height:1.8}
+.nm.me{background:var(--br);color:#fff;border-color:var(--br)}
+pre.line{white-space:pre-wrap;background:#fff;border:1.2px solid var(--line);padding:10px;font-family:inherit;font-size:15px}
+
+/* 頁尾：指北針、比例尺、圖框標題欄、人次 */
+footer{background:#2A1B0D;color:#F3EADF;margin-top:30px;border-top:4px solid var(--gold)}
+.foot-in{max-width:1160px;margin:0 auto;padding:22px 18px;display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.foot-in svg{flex:0 0 auto}
+table.ft{border-collapse:collapse;font-size:14px;flex:1;min-width:280px}
+table.ft td{border:1px solid #C19655;padding:6px 10px}
+table.ft td.k{color:#E9D2A8;font-weight:700;letter-spacing:.15em;width:84px;font-size:13px}
+table.ft b{color:#fff;font-size:17px}
+footer a{color:#F3EADF}
+
+@media(max-width:760px){
+  .cols{grid-template-columns:1fr}
+  table.tblock{margin-left:0;width:100%;min-width:0}
+  .logo svg{height:50px}
+  .hero h1{font-size:38px}
+  .hero .date b{font-size:44px}
+  .hero .date{text-align:left}
+  .hero .axes span:nth-child(n+5){display:none}
+}
+@media(max-width:640px){
+  .wrap{padding:6px 10px 24px}.mast-in{padding:12px 12px}nav.bar{padding:0 12px 12px}
+  .sheet{padding:14px 12px 0;margin:8px 4px 16px}
+  table.stamp,table.stamp tbody{display:block;width:auto;margin:16px -12px 0}
+  table.stamp tbody{margin:0}
+  table.stamp tr{display:flex;flex-wrap:wrap}
+  table.stamp tr.r2,table.stamp td.k{display:none}
+  table.stamp td{border-left:0;flex:1 1 50%}
+  table.stamp td.act{flex:1 1 100%;text-align:center;border-top:1.2px solid var(--line)}
+  table.stamp td.act .btn{width:100%;justify-content:center}
+  .sec h2{font-size:21px}.sec .sn{display:none}.bub{width:46px;height:46px;flex-basis:46px}
+  .calhead h3{order:-1;width:100%;text-align:left;margin:0}
+  table.list th,table.list td{font-size:14px;padding:6px}
+  .m-hide{display:none}.m-show{display:inline-block!important}
+  table.cal td{height:66px;font-size:11px;padding:2px}.ev{white-space:normal;max-height:2.9em;padding:0 2px}
+  .gb{width:24px;height:24px;font-size:12px}
+  .tabs button{padding:7px 12px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <a class="logo" href="https://hccarch.org.tw/" target="_blank" rel="noopener" aria-label="社團法人新竹縣建築師公會"><svg xmlns="http://www.w3.org/2000/svg" id="_&#x5716;&#x5C64;_1" data-name="&#x5716;&#x5C64; 1" viewBox="0 0 905 240"><defs><style>      .cls-1 {        fill: #666;      }      .cls-1, .cls-2, .cls-3, .cls-4, .cls-5, .cls-6, .cls-7 {        stroke-width: 0px;      }      .cls-2 {        fill: #774717;      }      .cls-3 {        fill: #333;      }      .cls-4 {        fill: #338f24;      }      .cls-5 {        fill: #c41a18;      }      .cls-6 {        fill: #7dc659;      }      .cls-7 {        fill: #74d149;      }    </style></defs><g><g><path class="cls-6" d="m92.96,15.02c-.95-.83-1.77-1.82-2.9-2.41-3.33-1.72-6.73-3.06-10.51-1.4-2.19.96-4.04,2.46-4.94,4.65-1.6,3.87-60.59,167.42-60.38,167.63.27.26.53-.04.76-.18,2.11-1.22,4.04-2.7,5.87-4.28,5.47-4.73,10.21-10.14,14.72-15.77,6.33-7.89,12.06-16.21,17.5-24.73.94-1.48,2.03-2.89,2.69-4.54-.03-.03-.07-.03-.1-.05,4.78-8.47,15-26.72,20.66-37.68.17-.02.33-.06.47-.2,0-.11-.06-.23-.02-.32.74-1.62,1.48-3.23,2.23-4.85.2-.42.38-.82.54-1.17,0,0,0-.02.01-.03.78-1.71,1.57-3.42,2.33-5.14,1.3-2.93,2.56-5.87,3.71-8.86.48-1.26,1.2-2.45,1.18-3.91-.06-4.18-.08-8.36.09-12.55.26-6.81.72-13.6,1.65-20.35.98-7.09,2.4-14.07,5.03-20.75.53-1.34.42-2.24-.59-3.13Z"></path><path class="cls-6" d="m71.45,18.98c-.06-.03-.11-.06-.17-.09-1.81,1.74-3.63,3.48-5.44,5.23-.07.07-.14.14-.22.22-.02.13-.09.2-.23.19-.05-.13,0-.22.13-.27.08-.08.15-.15.23-.23.1-.44.41-.76.68-1.09,1.92-2.45,3.86-4.88,5.77-7.34.3-.39.78-.73.8-1.27.11-3.13-.23-6.25-2.81-8.33-5.71-4.6-12.03-4.61-17.83-.19-4.33,3.29-7.52,7.58-10.39,12.12-4.15,6.57-7.38,13.61-10.25,20.81-1.23,3.09-3.55,9.31-3.55,9.31-2.07,5.64-3.99,12.02-5.74,18.54-.09.03-.19.09-.27.18.21.27.06.54-.01.81l-1.11,4.22s.03,0,.04,0c-1.13,4.49-2.17,8.96-3.11,13.24-.06.02-.12.04-.18.08-.21,1.5-.8,2.94-.83,4.48,0,0,.02,0,.03,0-.61,2.89-1.17,5.64-1.67,8.2-.02-.05-.02-.1-.04-.15-.05.09-.14.18-.16.28-1.01,5.32-1.93,10.66-2.74,16.01-.07.45-.11.71-.11.71h.01c-.65,4.37-1.24,8.73-1.74,13.11-1.01,8.93-1.71,17.88-1.8,26.88-.08,7.28.11,14.55,1.5,21.73.43,2.22.89,4.44,1.85,6.51.35-.14,58.82-162.37,59.37-163.89Zm-6.07,5.57s-.04.09-.06.14c-.02-.03-.05-.07-.07-.1.04-.01.09-.02.13-.03Z"></path></g><g><path class="cls-6" d="m164.77,15.02c.95-.83,1.77-1.82,2.9-2.41,3.33-1.72,6.73-3.06,10.51-1.4,2.19.96,4.04,2.46,4.94,4.65,1.6,3.87,60.59,167.42,60.38,167.63-.27.26-.53-.04-.76-.18-2.11-1.22-4.04-2.7-5.87-4.28-5.47-4.73-10.21-10.14-14.72-15.77-6.33-7.89-12.06-16.21-17.5-24.73-.94-1.48-2.03-2.89-2.69-4.54.03-.03.07-.03.1-.05-4.78-8.47-15-26.72-20.66-37.68-.17-.02-.33-.06-.47-.2,0-.11.06-.23.02-.32-.74-1.62-1.48-3.23-2.23-4.85-.2-.42-.38-.82-.54-1.17,0,0,0-.02-.01-.03-.78-1.71-1.57-3.42-2.33-5.14-1.3-2.93-2.56-5.87-3.71-8.86-.48-1.26-1.2-2.45-1.18-3.91.06-4.18.08-8.36-.09-12.55-.26-6.81-.72-13.6-1.65-20.35-.98-7.09-2.4-14.07-5.03-20.75-.53-1.34-.42-2.24.59-3.13Z"></path><path class="cls-6" d="m245.64,182.87c.95-2.08,1.42-4.3,1.85-6.51,1.39-7.18,1.57-14.45,1.5-21.73-.1-8.99-.79-17.95-1.8-26.88-.49-4.38-1.09-8.74-1.74-13.1h.01s-.04-.27-.11-.72c-.81-5.35-1.72-10.69-2.74-16.01-.02-.1-.1-.19-.16-.28-.02.05-.02.1-.04.15-.5-2.56-1.06-5.31-1.67-8.2,0,0,.02,0,.03,0-.03-1.54-.62-2.97-.83-4.48-.06-.04-.12-.06-.18-.08-.94-4.28-1.98-8.75-3.11-13.24.02,0,.03,0,.04,0l-1.11-4.22c-.07-.27-.22-.54-.01-.81-.08-.09-.18-.14-.27-.18-1.75-6.52-3.67-12.9-5.74-18.54,0,0,0,0,.01,0-1.18-3.1-2.33-6.22-3.56-9.31-2.87-7.2-6.1-14.24-10.25-20.81-2.87-4.54-6.06-8.82-10.39-12.12-5.8-4.42-12.12-4.41-17.83.19-2.58,2.08-2.93,5.2-2.81,8.33.02.54.49.87.8,1.27,1.91,2.46,3.85,4.89,5.77,7.34.26.34.58.65.68,1.09.08.08.15.15.23.23.12.05.18.14.13.27-.13,0-.2-.07-.23-.19-.07-.07-.14-.14-.22-.22-1.81-1.74-3.63-3.48-5.44-5.23-.06.03-.11.06-.17.09.55,1.52,59.01,163.75,59.37,163.89ZM192.48,24.59s-.05.07-.07.1c-.02-.05-.04-.09-.06-.14.05.01.09.02.13.03Z"></path></g><path class="cls-7" d="m166.52,151.03c-.04-.08-.08-.16-.12-.25.1,0,.2,0,.3.01l-.18.23Z"></path><path class="cls-7" d="m254.24,66.73c.13-.21.26-.2.39,0-.13,0-.26,0-.39,0Z"></path><path class="cls-7" d="m247.05,66.73c.13-.21.26-.2.39,0-.13,0-.26,0-.39,0Z"></path><g><path class="cls-4" d="m168.35,47.69c-.55-6.22-1.35-12.4-2.73-18.48-1.44-6.35-3.38-12.52-6.94-18.07-4.08-6.36-9.73-9.57-17.39-8.82-3.08.3-5.95,1.15-8.02,3.61-2.08,2.47-3.63,5.19-3.61,8.6.04,9.55.02,198.74.03,221.85,0,.44-.13.91.15,1.41,2.45-2.53,4.35-5.35,6.07-8.29,4.2-7.19,7.34-14.86,10.13-22.68,4.64-13,8.23-26.31,11.27-39.77.58-2.57,1.26-5.12,1.61-7.74.03-.14.07-.26.1-.41.61-2.56,1.2-5.26,1.75-8.04.05-.03.1-.05.15-.09-.05-.07-.07-.14-.09-.21,1.83-9.32,3.32-19.58,4.47-28.95.07-.02.13-.03.2-.06,0-1.86.36-3.67.68-5.49-.07,0-.15,0-.22,0,.94-8.21,1.59-15.34,1.98-19.95.06-.02.12-.02.18-.05,0-.25-.04-.51-.02-.76.51-6.15.82-12.31.97-18.47.23-9.73.15-19.45-.71-29.15Z"></path><path class="cls-4" d="m127.96,17.7c0-.32.19-.71-.26-1.05-.96,1.88-1.9,3.74-2.84,5.59.71-2.64,1.48-5.25,2.45-7.78.58-1.51.45-2.82-.19-4.25-1.61-3.62-3.98-6.38-7.96-7.44-1.88-.5-3.8-.52-5.72-.5-3.61.05-6.84,1.15-9.64,3.43-3.73,3.03-6.1,7.04-7.94,11.39-3.8,8.98-5.3,18.48-6.3,28.08-.53,5.09-.78,10.19-.95,15.31-.33,10.06.04,20.09.63,30.13,0,0,.09,1.24.26,3.4.03.71.04,1.42-.04,2.13.07.04.15.05.22.07.39,4.61,1.05,11.7,1.98,19.85-.08,0-.15,0-.23,0,.55,1.79.55,3.67.83,5.5.02,0,.03,0,.05,0,1.51,12.27,3.58,26.1,6.27,37.32,1.29,6.2,2.7,12.38,4.25,18.52,3.14,12.44,6.76,24.73,11.55,36.65,2.8,6.97,5.93,13.78,10.31,19.93.93,1.3,1.85,2.61,3.22,3.76.02-.47.05-.75.05-1.04,0-22.64,0-209.28-.02-219.04Z"></path></g><g><path class="cls-5" d="m241.14,89.71c1.46.05,1.46.05,1.45,1.5,0,2.15-.7,10.27-1.18,12.17-2.09,8.25-5.9,15.48-12.28,21.25-1.12,1.01-3.97,5.05-12.28,7.16-4.09,1.04-5.9,2.01-12.36,1.91-.76-.01-23.43.16-31.84.23-.84,0-1.02-.28-1.01-1.06.03-5.09.02-10.19.02-15.29,0-1.46.01-1.46-1.47-1.46-1.34,0-32.69-.2-37.19-.14-1.14.02-46.78-.12-46.85.16,0,0-.04,0-.04,0-.71.08-.44.65-.44,1-.03,3.87-.19,14.95.11,16.6-.02.07-.07.12-.14.13-.29-.21-.63-.15-.95-.15-2.31,0-33.38.3-34.9-.03-2.95-.63-5.87-1.41-8.68-2.5-2.38-.92-4.7-2-7.05-3.01-.56-.32-8.73-6.05-11.28-9.32-3.85-4.92-7.5-15.82-7.5-21.19,0-2.23.01-4.46-.06-6.69-.03-.95.2-1.42,1.23-1.23.16.03,33.87.09,35.2.05,1.6-.04,1.68-.07,2,1.45.7,3.29,3.35,4.96,6.45,5.01,5.19.08,42.77,0,48.73.04.7,0,.86-.3.85-.91-.03-1.16,0-2.32,0-3.48,0-1.88,0-1.92,1.89-1.94,4.24-.04,32.48-.06,35.48-.07.52,0,.8.08.79.69,0,1.53.16,3.08.04,4.6-.08,1.04.31,1.11,1.13,1.11,5.39-.03,50.2-.05,50.44-.13,2.49-.89,4.21-2.56,4.75-5.18.21-1,.61-1.16,1.49-1.16,1.31-.01,31.75.13,35.45-.1Z"></path><path class="cls-5" d="m152.62,165.21c-.49.52-1,.72-1.71.72-6.67-.02-37.35-.15-40.96.04-1.91.1-17.78-14.21-18.14-14.57-.05-.14-.12-.24-.28-.21,0,0-.06-.02-.05-.02.06-.13.12-.25.18-.38,1.74.02,72.92,0,74.75,0,.04.08.08.16.12.25-2.3,2.37-12.15,12.31-13.9,14.18Z"></path><path class="cls-5" d="m66,71.9c-1.61,1.74-3.32,3.69-5.14,5.53-2.33,2.35-4.77,4.58-7.12,6.91-.46.45-.89.64-1.51.64-.9,0-34.08-.1-34.45.14-2,.27-3.21-.96-4.48-2.24-3.27-3.33-6.61-6.59-9.94-9.87-.33-.32-.73-.57-1.11-.85l.19-.37c6.19,0,59.99-.11,63.54.12Z"></path><path class="cls-5" d="m205.96,84.97c-1.1.05-1.93-.25-2.73-1.1-3.78-4.01-7.63-7.96-11.57-12.03,1.92,0,62.42-.05,64.07-.05.15.45-.2.57-.38.74-4.12,3.97-8.28,7.9-12.37,11.91-.86.84-36.16.51-37.02.54Z"></path><path class="cls-5" d="m112.43,84.92c-1.96.11-3.25-.63-4.51-1.91-2.04-2.08-4.05-4.2-6.21-6.17-1.69-1.54-3.28-3.2-5.08-4.96,2.66,0,5.11,0,7.56,0,7.48,0,49.21,0,55.78.01.24,0,.5-.1.81.2-.79.78-1.58,1.55-2.36,2.32-3.32,3.25-6.66,6.49-9.95,9.77-.55.55-1.11.69-1.83.69-5.26-.02-30.45-.16-34.21.05Z"></path></g></g><g><path class="cls-1" d="m307.15,50.04c-.88-1.3-2.64-3.38-4.22-5.19v19.05h-4.17v-17.98c-1.9,1.85-3.94,3.48-5.89,4.73-.32-1.16-1.25-3.43-1.81-4.26,4.87-2.83,9.78-7.88,12.75-13.26h-11.45v-3.89h8.76c-.83-1.71-2.6-4.31-4.17-6.07l3.34-1.9c1.72,1.81,3.57,4.26,4.36,5.93l-3.34,2.04h4.77l.74-.19,2.32,1.62c-1.34,3.43-3.29,6.72-5.52,9.73,1.85,1.67,5.28,5.1,6.21,6.07l-2.69,3.57Zm27.07,8.02v4.22h-26.47v-4.22h11.68v-18.4h-9.59v-4.12h9.59v-14.09h4.4v14.09h9.36v4.12h-9.36v18.4h10.38Z"></path><path class="cls-1" d="m378.31,23.25v40.56h-4.12v-2.18h-29.76v2.36h-3.94V23.25h37.82Zm-4.12,34.99v-31.66h-29.76v31.66h29.76Zm-1.3-7.14h-6.3v3.71c0,1.53-.37,2.04-1.48,2.36-1.16.37-2.87.37-5.56.37-.14-.79-.56-1.62-.93-2.32,1.58.05,3.24.05,3.71.05.51-.05.65-.19.65-.6v-3.57h-17.2v-2.5h17.2v-1.53h3.62v1.53h6.3v2.5Zm-5.14-8.34c1.67,1.25,3.48,2.97,4.45,4.08l-2.32,1.76c-.46-.6-1.11-1.25-1.81-1.95-7.88.23-15.8.46-21.51.6l-.19-2.5c3.06,0,6.86-.05,10.98-.09v-1.9h-9.5v-9.32h9.5v-1.67h-11.08v-2.55h11.08v-1.9h3.57v1.9h11.31v2.55h-11.31v1.67h9.87v9.32h-3.06Zm-13.72,14.04c-.74-1.25-2.27-3.06-3.66-4.31l2.73-1.39c1.39,1.21,3.06,2.92,3.8,4.13l-2.87,1.58Zm-2.78-19.7h6.12v-1.71h-6.12v1.71Zm6.12,3.66v-1.76h-6.12v1.76h6.12Zm3.57-5.38v1.71h6.4v-1.71h-6.4Zm6.4,5.38v-1.76h-6.4v1.76h6.4Zm-1.53,3.8c-.28-.23-.56-.46-.83-.69l1.72-1.11h-5.75v1.9l4.87-.09Z"></path><path class="cls-1" d="m393.1,42.43c-1.81-1.53-5.56-3.66-8.53-5.01l2.27-3.24c2.92,1.16,6.72,3.15,8.62,4.68l-2.36,3.57Zm-7,18.03c2.5-3.48,6.07-9.41,8.76-14.69l3.15,2.87c-2.41,4.82-5.47,10.38-8.2,14.74l-3.71-2.92Zm3.43-38.56c2.92,1.21,6.77,3.24,8.71,4.73l-2.5,3.57c-1.81-1.62-5.61-3.8-8.62-5.14l2.41-3.15Zm32.91,41.99c-.37-1.25-1.02-2.73-1.9-4.36-16.36,1.99-18.45,2.36-19.84,3.01-.23-.93-.97-3.11-1.48-4.31.97-.23,1.85-1.3,2.97-3.01.97-1.3,3.61-5.79,5.7-10.71h-9.55v-4.08h11.45v-7.51h-9.5v-4.08h9.5v-7.46h4.4v7.46h9.87v4.08h-9.87v7.51h11.63v4.08h-12.79c-2.13,4.59-4.77,9.13-7.37,12.84l12.88-1.39c-1.11-1.85-2.41-3.71-3.61-5.42l3.48-1.67c3.2,4.03,6.58,9.41,7.93,13.07l-3.89,1.95Z"></path><path class="cls-1" d="m454.29,21.53c-.05,1.76-.09,4.17-.32,6.91.65,5.79,3.48,24.29,19.65,31.47-1.25.97-2.55,2.5-3.15,3.66-10.89-5.15-15.94-15.34-18.4-23.64-2.32,8.71-7.23,18.08-17.71,23.87-.74-1.11-2.13-2.5-3.57-3.43,18.96-9.83,18.45-31.42,18.59-38.84h4.91Z"></path></g><g><path class="cls-3" d="m306.01,140.19c-1.97,5.5-5.11,11.79-7.94,15.8-1.18-.94-3.54-2.67-5.03-3.46,2.91-3.7,5.58-9.04,7.23-14.07l5.74,1.73Zm10.14-5.11v26.65h-7.08v-26.65h-15.09v-6.21h15.09v-7.15h-15.56v-6.13h8.57c-.31-2.67-1.41-6.76-2.75-9.83l5.97-1.49c1.26,3.07,2.52,7.08,2.91,9.67l-5.82,1.65h12.42c1.42-3.3,3.07-8.1,3.85-11.4l6.76,1.42c-1.34,3.46-2.67,7.08-4.01,9.98h9.2v6.13h-14.46v7.15h13.36v6.21h-13.36Zm13.21-30.97h-34.59v-6.05h14.39c-.86-2.2-1.89-4.72-2.83-6.68l7.23-1.89c1.34,2.67,2.91,5.97,3.93,8.57h11.87v6.05Zm-5.58,33.73c2.59,3.69,5.27,8.65,6.53,11.79l-5.11,3.07c-1.26-3.3-3.93-8.41-6.29-12.18l4.87-2.67Zm41.35-14.94h-8.02v38.91h-7.15v-38.91h-9.2v1.89c0,11.32-1.02,27.04-8.02,37.03-1.1-1.34-4.09-3.54-5.58-4.32,6.21-9.12,6.76-22.4,6.76-32.7v-27.2c8.73-1.49,18.4-3.93,24.06-6.37l5.74,5.35c-6.45,2.52-14.94,4.4-22.95,5.82v13.76h24.37v6.76Z"></path><path class="cls-3" d="m441.85,112.76h-11.08v40.25c0,4.32-.87,6.52-3.69,7.7-2.75,1.26-7.31,1.42-13.44,1.42-.31-2.2-1.42-5.5-2.52-7.7,4.56.16,9.12.16,10.46.16,1.34-.08,1.73-.47,1.73-1.65v-40.17h-10.3c-2.28,5.42-4.95,10.3-7.78,14.15-1.26-1.26-4.48-3.46-6.29-4.48,2.28-2.75,4.25-5.97,6.05-9.67h-12.11v49.45h-7.39v-49.45h-2.36c-2.44,5.5-5.03,10.46-7.86,14.39-1.49-1.26-4.87-3.54-6.68-4.48,6.29-7.78,11.08-20.2,13.84-32.62l7.7,1.57c-1.18,4.72-2.59,9.43-4.17,13.91h19.65v5.9c2.99-6.37,5.27-13.84,6.92-21.38l7.39,1.49c-1.18,4.72-2.52,9.43-4.09,13.99h26.02v7.23Z"></path><path class="cls-3" d="m457.96,141.06c-1.73,5.9-4.48,12.42-7,16.67-1.18-.86-3.77-2.36-5.19-2.99,2.52-3.93,4.87-9.83,6.37-15.09l5.82,1.42Zm9.43-4.48v25h-6.13v-25h-14.54v-5.82h3.38v-38.05h27.75v38.05h3.22v5.82h-13.68Zm-11.32-38.44v4.87h15.57v-4.87h-15.57Zm15.57,9.59h-15.57v4.64h15.57v-4.64Zm-15.57,13.6h15.57v-4.32h-15.57v4.32Zm0,9.43h15.57v-4.72h-15.57v4.72Zm18.63,8.41c2.2,3.69,4.56,8.57,5.58,11.79l-5.11,2.36c-.94-3.22-3.22-8.25-5.35-12.03l4.87-2.12Zm18.32.31c-2.2,6.21-5.42,13.68-9.12,18.63-1.26-.94-3.62-2.44-5.03-3.14,3.46-4.64,6.37-11.64,7.86-17.06l6.29,1.57Zm16.74-44.89c-7.31,4.56-17.77,8.25-27.04,10.85-.39-1.41-1.42-3.77-2.28-5.19,8.88-2.83,18.79-6.92,24.45-11.08l4.87,5.42Zm-7.63,39.93v22.01c0,2.75-.47,3.93-2.36,4.64-1.89.79-4.48.86-8.18.86-.31-1.57-1.1-3.38-1.73-4.72h5.11c.79,0,.94-.24.94-.94v-21.46c-9.12.71-11.01,1.02-12.42,1.49-.31-1.18-1.18-4.24-1.89-5.82,1.97-.31,4.24-1.89,7.31-4.17,1.81-1.34,5.82-4.64,10.3-8.88-11.71.87-13.84,1.26-15.25,1.81-.24-1.26-1.1-4.09-1.73-5.58,1.34-.24,2.91-1.02,4.64-2.2,2.04-1.26,8.33-5.82,12.66-10.85l5.35,2.75c-3.38,3.22-7.08,6.37-10.77,8.88l10.85-.55c1.89-1.97,3.69-4.01,5.42-6.05l5.11,3.54c-6.76,7.47-14.23,14.31-21.62,19.97l15.25-.79c-1.26-2.44-2.67-4.87-4.01-6.92l4.95-2.36c3.22,4.8,6.92,11.4,8.57,15.49l-5.35,2.75c-.39-1.1-.86-2.28-1.49-3.62l-9.67.71Zm7.7,2.75c2.91,5.42,6.6,12.58,8.25,16.67l-5.74,2.75c-1.57-4.32-5.03-11.71-7.94-17.06l5.42-2.36Z"></path><path class="cls-3" d="m546.71,117.48c-1.18,11.16-3.3,20.44-6.53,27.83,7.47,7,17.85,8.57,30.27,8.57,3.69,0,20.2,0,24.76-.08-1.02,1.57-2.28,4.72-2.67,6.68h-22.25c-13.91,0-24.92-1.81-33.1-9.2-2.59,4.4-5.66,7.86-9.2,10.61-1.02-1.42-3.69-3.85-5.27-4.87,3.85-2.67,7.15-6.37,9.75-11.16-2.75-3.93-5.03-8.88-6.92-15.01l5.42-2.04c1.26,4.17,2.67,7.63,4.48,10.61,1.73-4.72,3.06-10.22,3.93-16.43h-12.58c3.3-5.74,7.47-14.23,10.85-21.93h-12.81v-6.37h22.96c-3.15,6.92-7.08,15.17-10.46,21.93h3.93l1.34-.24,4.09,1.1Zm18.24-15.25h-14.23v-5.74h14.23v-6.13h6.84v6.13h17.06v10.46h4.87v5.74h-4.87v10.53h-17.06v4.87h18.24v5.5h-18.24v5.27h20.91v5.9h-20.91v6.68h-6.84v-6.68h-18.39v-5.9h18.39v-5.27h-15.25v-5.5h15.25v-4.87h-14.7v-5.74h14.7v-4.79h-18.95v-5.74h18.95v-4.72Zm6.84,0v4.72h10.53v-4.72h-10.53Zm10.53,10.46h-10.53v4.79h10.53v-4.79Z"></path><path class="cls-3" d="m612.59,100.1c-2.44,3.22-5.27,6.21-7.94,8.49-1.02-1.26-3.46-3.77-4.87-4.95,4.64-3.54,9.2-8.88,11.71-14.31l6.45,2.04c-.47,1.02-1.02,2.04-1.57,3.07h18.63v5.66h-13.52c2.2,2.04,4.56,4.64,5.82,6.29l-4.95,3.93c-1.34-2.12-4.32-5.42-6.6-7.78l3.3-2.44h-6.45Zm14.86,47.32c-4.95,5.97-13.68,11.16-21.93,13.6-1.1-1.81-3.22-4.48-4.87-5.97,7.86-1.73,16.43-5.5,20.75-9.91l6.05,2.28Zm11.71-9.28h31.68v5.82h-31.68v18.08h-7v-18.08h-31.37v-5.82h31.37v-4.17c-1.18-1.1-2.75-2.52-3.85-3.22,4.72-1.65,7.55-3.62,9.35-5.66-2.52-1.18-4.95-2.36-7.15-3.3l2.67-4.24c2.04.79,4.4,1.81,6.76,2.83.16-.87.24-1.73.24-2.59v-2.44h-8.33v-5.03h28.38v15.72c0,1.34,0,2.12.31,2.44.24.24.63.31,1.02.31h1.73c.47,0,.94-.08,1.26-.24.24-.24.55-.71.71-1.65.16-.86.24-3.07.31-5.74,1.26,1.02,3.3,2.04,4.95,2.59-.16,2.91-.47,6.21-.94,7.39-.47,1.26-1.26,2.12-2.36,2.67-.94.55-2.52.71-3.77.71h-3.69c-1.65,0-3.62-.47-4.72-1.49-1.26-1.1-1.65-2.59-1.65-7.07v-10.61h-7.16v2.59c0,1.65-.16,3.38-.63,5.03,2.75,1.26,5.19,2.52,7,3.54l-2.67,4.87c-1.65-1.02-4.01-2.2-6.6-3.54-1.49,2.04-3.62,3.93-6.6,5.5h2.44v4.79Zm-37.97-9.67c3.15-.39,7-.87,11.24-1.42v-11.01h-10.3v-5.27h26.96v5.27h-9.98v10.14c3.22-.47,6.68-.94,9.98-1.41l.24,5.58c-9.67,1.49-19.73,2.91-27.28,4.01l-.86-5.9Zm70.2-33.96v5.66h-15.41c2.04,1.89,4.17,4.09,5.27,5.74l-5.19,3.77c-1.34-2.04-4.09-5.11-6.45-7.39l3.22-2.12h-7.94c-2.12,3.22-4.64,6.13-7.15,8.33-1.18-1.18-3.85-3.38-5.42-4.4,4.56-3.54,8.57-8.96,10.69-14.7l6.68,1.73c-.47,1.18-.94,2.2-1.49,3.38h23.19Zm-22.48,50.08c6.84,2.91,15.96,7.39,20.75,10.69l-5.19,5.19c-4.4-3.3-13.44-8.18-20.44-11.24l4.87-4.64Z"></path><path class="cls-3" d="m686.01,130.37h18.16v24.13h-18.16v5.19h-6.53v-58.02h6.53c1.18-3.69,2.28-8.25,2.83-11.71l8.02.94c-1.34,3.62-2.83,7.55-4.32,10.77h10.93v22.4h-17.45v6.29Zm10.93-22.48h-10.93v9.98h10.93v-9.98Zm-10.93,28.77v11.63h11.63v-11.63h-11.63Zm44.34-36.08v8.49h15.41v34.2c0,3.07-.47,5.03-2.44,6.13-2.04,1.02-4.72,1.1-8.8,1.1-.24-1.81-1.02-4.56-1.89-6.29,2.44.08,4.64.08,5.34,0,.79,0,1.02-.24,1.02-1.02v-27.59h-8.65v46.46h-6.84v-46.46h-7.94v34.75h-6.68v-41.27h14.62v-8.49h-17.37v-6.68h41.82v6.68h-17.61Z"></path><path class="cls-3" d="m781.99,94.68c-5.58,12.81-14.46,25.71-23.11,33.65-1.26-1.49-4.56-4.56-6.45-6.05,8.57-7.08,16.74-18.55,21.54-30.11l8.02,2.52Zm22.09,36.71c6.29,8.49,13.68,19.5,17.37,26.57l-7.39,4.01c-1.1-2.28-2.44-4.79-4.17-7.62-39.39,2.91-44.1,3.22-47.56,4.56-.31-1.65-1.81-5.74-2.91-7.86,2.36-.63,4.48-2.99,7.55-6.6,3.22-3.46,13.21-17.14,19.5-30.27l8.49,3.46c-6.45,11.48-14.31,22.88-22.17,31.92l32.94-1.97c-2.91-4.56-5.97-9.12-8.73-13.05l7.08-3.14Zm1.49-39.38c3.62,11.79,11.16,23.27,20.52,29.09-1.73,1.65-4.32,4.95-5.66,7.23-8.88-6.68-16.12-17.69-20.44-28.85h-13.68v-7.47h19.26Z"></path><path class="cls-3" d="m871.05,91.93c-.39.47-.71,1.02-1.18,1.49,7.31,6.76,20.6,12.73,32.86,15.33-1.49,1.26-3.54,3.85-4.64,5.58-1.89-.55-3.93-1.18-5.9-1.89v20.36h-53.14v-19.81c-1.97.71-3.85,1.34-5.82,1.89-.63-1.34-2.67-4.32-3.93-5.58,14.23-3.62,28.14-10.46,35.3-19.65l6.44,2.28Zm20.83,20.44c-4.25-1.49-8.57-3.3-12.58-5.58v2.28h-27.2v-1.89c-3.62,2.04-7.47,3.69-11.4,5.19h51.18Zm-48.35,23.58h44.81v25.86h-7.47v-2.12h-30.11v2.44h-7.23v-26.18Zm10.69-18.32c1.73,2.67,3.46,6.29,4.01,8.65l-5.19,1.73h9.27v-10.85h-17.06v10.85h7.55c-.55-2.44-2.04-6.05-3.69-8.8l5.11-1.57Zm-3.46,23.35v4.32h30.11v-4.32h-30.11Zm30.11,13.76v-4.4h-30.11v4.4h30.11Zm-6.21-50.7c-3.22-1.97-6.13-4.25-8.65-6.6-2.52,2.36-5.5,4.64-8.57,6.6h17.22Zm11.08,13.13h-17.45v10.85h8.8l-4.87-1.49c1.41-2.52,3.06-6.53,3.93-9.2l6.13,1.73c-1.73,3.38-3.46,6.68-4.88,8.96h8.33v-10.85Z"></path></g><g><g><path class="cls-2" d="m295.55,174.99h4.44v11.49h12.06v-11.49h4.44v28.18h-4.44v-12.83h-12.06v12.83h-4.44v-28.18Z"></path><path class="cls-2" d="m323.2,200.76l2.07-2.83c1.88,1.49,3.71,2.41,5.97,2.41,2.53,0,3.71-1.22,3.71-2.83,0-1.92-2.37-2.76-4.67-3.64-2.8-1.07-6.01-2.56-6.01-6.13s2.83-6.16,7.47-6.16c2.83,0,5.13,1.15,6.85,2.49l-2.07,2.72c-1.46-1.07-2.95-1.84-4.71-1.84-2.3,0-3.37,1.15-3.37,2.6,0,1.8,2.18,2.49,4.48,3.33,2.95,1.11,6.2,2.41,6.2,6.39,0,3.52-2.8,6.4-8,6.4-2.91,0-5.9-1.23-7.93-2.91Z"></path><path class="cls-2" d="m345.1,175.57c0-1.57,1.19-2.6,2.8-2.6s2.83,1.04,2.83,2.6-1.23,2.6-2.83,2.6-2.8-1.07-2.8-2.6Zm.61,6.55h4.36v21.06h-4.36v-21.06Z"></path><path class="cls-2" d="m358.62,182.12h3.6l.34,2.91h.12c1.95-1.88,4.1-3.45,6.97-3.45,4.48,0,6.47,2.99,6.47,8.35v13.25h-4.4v-12.71c0-3.64-1.07-5.09-3.56-5.09-1.95,0-3.29,1-5.17,2.87v14.93h-4.36v-21.06Z"></path><path class="cls-2" d="m382.94,192.69c0-7.05,4.86-11.11,10.42-11.11,2.68,0,4.63,1.07,6.16,2.41l-2.18,2.87c-1.15-1.03-2.34-1.65-3.79-1.65-3.52,0-6.05,2.99-6.05,7.47s2.41,7.39,5.94,7.39c1.76,0,3.33-.84,4.6-1.91l1.8,2.91c-1.91,1.72-4.4,2.6-6.82,2.6-5.71,0-10.07-4.02-10.07-10.99Z"></path><path class="cls-2" d="m406.15,172.66h4.36v8.08l-.15,4.17c1.84-1.76,3.94-3.33,6.82-3.33,4.48,0,6.47,2.99,6.47,8.35v13.25h-4.4v-12.71c0-3.64-1.07-5.09-3.56-5.09-1.95,0-3.29,1-5.17,2.87v14.93h-4.36v-30.52Z"></path><path class="cls-2" d="m431.58,195.37v-13.25h4.4v12.71c0,3.64,1.03,5.05,3.52,5.05,1.95,0,3.29-.92,5.05-3.14v-14.63h4.4v21.06h-3.6l-.34-3.18h-.12c-1.91,2.22-3.98,3.68-6.89,3.68-4.48,0-6.43-2.95-6.43-8.31Z"></path></g><g><path class="cls-2" d="m486.63,195.14h-9.8l-2.41,8.04h-4.52l9.34-28.18h5.13l9.34,28.18h-4.71l-2.37-8.04Zm-1.07-3.48l-1.11-3.79c-.96-3.06-1.8-6.2-2.68-9.38h-.15c-.8,3.22-1.68,6.32-2.6,9.38l-1.15,3.79h7.7Z"></path><path class="cls-2" d="m498.97,182.12h3.6l.34,3.79h.12c1.49-2.72,3.71-4.33,5.97-4.33,1.03,0,1.72.15,2.37.46l-.8,3.83c-.73-.23-1.26-.34-2.11-.34-1.72,0-3.79,1.19-5.13,4.52v13.13h-4.36v-21.06Z"></path><path class="cls-2" d="m514.63,192.69c0-7.05,4.86-11.11,10.41-11.11,2.68,0,4.63,1.07,6.16,2.41l-2.18,2.87c-1.15-1.03-2.34-1.65-3.79-1.65-3.52,0-6.05,2.99-6.05,7.47s2.41,7.39,5.94,7.39c1.76,0,3.33-.84,4.6-1.91l1.8,2.91c-1.91,1.72-4.4,2.6-6.82,2.6-5.71,0-10.07-4.02-10.07-10.99Z"></path><path class="cls-2" d="m537.84,172.66h4.36v8.08l-.15,4.17c1.84-1.76,3.94-3.33,6.82-3.33,4.48,0,6.47,2.99,6.47,8.35v13.25h-4.4v-12.71c0-3.64-1.07-5.09-3.56-5.09-1.95,0-3.29,1-5.17,2.87v14.93h-4.36v-30.52Z"></path><path class="cls-2" d="m562.92,175.57c0-1.57,1.19-2.6,2.8-2.6s2.83,1.04,2.83,2.6-1.23,2.6-2.83,2.6-2.8-1.07-2.8-2.6Zm.61,6.55h4.36v21.06h-4.36v-21.06Z"></path><path class="cls-2" d="m577.13,196.28v-10.64h-3.06v-3.29l3.25-.23.5-5.82h3.71v5.82h5.48v3.52h-5.48v10.68c0,2.53.88,3.83,3.06,3.83.73,0,1.65-.23,2.26-.5l.8,3.26c-1.19.38-2.6.77-4.13.77-4.75,0-6.4-2.95-6.4-7.39Z"></path><path class="cls-2" d="m591.38,192.69c0-6.85,4.67-11.11,9.61-11.11,5.59,0,8.58,4.02,8.58,10,0,.84-.08,1.72-.19,2.22h-13.67c.34,4.02,2.87,6.43,6.51,6.43,1.88,0,3.48-.57,5.02-1.57l1.53,2.8c-1.95,1.3-4.37,2.22-7.12,2.22-5.71,0-10.26-4.06-10.26-10.99Zm14.4-1.92c0-3.64-1.65-5.74-4.71-5.74-2.64,0-4.98,2.03-5.4,5.74h10.11Z"></path><path class="cls-2" d="m614.93,192.69c0-7.05,4.86-11.11,10.41-11.11,2.68,0,4.63,1.07,6.16,2.41l-2.18,2.87c-1.15-1.03-2.33-1.65-3.79-1.65-3.52,0-6.05,2.99-6.05,7.47s2.41,7.39,5.93,7.39c1.76,0,3.33-.84,4.6-1.91l1.8,2.91c-1.92,1.72-4.4,2.6-6.82,2.6-5.7,0-10.07-4.02-10.07-10.99Z"></path><path class="cls-2" d="m638.4,196.28v-10.64h-3.06v-3.29l3.25-.23.5-5.82h3.71v5.82h5.48v3.52h-5.48v10.68c0,2.53.88,3.83,3.06,3.83.73,0,1.65-.23,2.26-.5l.8,3.26c-1.19.38-2.6.77-4.14.77-4.75,0-6.39-2.95-6.39-7.39Z"></path><path class="cls-2" d="m652.15,200.76l2.07-2.83c1.88,1.49,3.71,2.41,5.97,2.41,2.53,0,3.71-1.22,3.71-2.83,0-1.92-2.37-2.76-4.67-3.64-2.8-1.07-6.01-2.56-6.01-6.13s2.83-6.16,7.47-6.16c2.83,0,5.13,1.15,6.85,2.49l-2.07,2.72c-1.46-1.07-2.95-1.84-4.71-1.84-2.3,0-3.37,1.15-3.37,2.6,0,1.8,2.18,2.49,4.48,3.33,2.95,1.11,6.2,2.41,6.2,6.39,0,3.52-2.8,6.4-8,6.4-2.91,0-5.9-1.23-7.93-2.91Z"></path></g><g><path class="cls-2" d="m704.11,195.13h-9.8l-2.41,8.04h-4.52l9.34-28.18h5.13l9.34,28.18h-4.71l-2.37-8.04Zm-1.07-3.48l-1.11-3.79c-.96-3.06-1.8-6.2-2.68-9.38h-.15c-.81,3.22-1.68,6.32-2.6,9.38l-1.15,3.79h7.7Z"></path><path class="cls-2" d="m715.1,200.76l2.07-2.83c1.88,1.49,3.71,2.41,5.97,2.41,2.53,0,3.71-1.22,3.71-2.83,0-1.92-2.37-2.76-4.67-3.64-2.8-1.07-6.01-2.56-6.01-6.13s2.83-6.16,7.47-6.16c2.83,0,5.13,1.15,6.85,2.49l-2.07,2.72c-1.46-1.07-2.95-1.84-4.71-1.84-2.3,0-3.37,1.15-3.37,2.6,0,1.8,2.18,2.49,4.48,3.33,2.95,1.11,6.2,2.41,6.2,6.39,0,3.52-2.8,6.4-8,6.4-2.91,0-5.9-1.23-7.93-2.91Z"></path><path class="cls-2" d="m735.4,200.76l2.07-2.83c1.88,1.49,3.71,2.41,5.97,2.41,2.53,0,3.71-1.22,3.71-2.83,0-1.92-2.37-2.76-4.67-3.64-2.8-1.07-6.01-2.56-6.01-6.13s2.83-6.16,7.47-6.16c2.83,0,5.13,1.15,6.85,2.49l-2.07,2.72c-1.46-1.07-2.95-1.84-4.71-1.84-2.3,0-3.37,1.15-3.37,2.6,0,1.8,2.18,2.49,4.48,3.33,2.95,1.11,6.2,2.41,6.2,6.39,0,3.52-2.8,6.4-8,6.4-2.91,0-5.9-1.23-7.93-2.91Z"></path><path class="cls-2" d="m756.42,192.68c0-7.05,4.71-11.11,9.92-11.11s9.92,4.06,9.92,11.11-4.71,10.99-9.92,10.99-9.92-4.02-9.92-10.99Zm15.32,0c0-4.48-2.07-7.47-5.4-7.47s-5.36,2.99-5.36,7.47,2.07,7.39,5.36,7.39,5.4-2.95,5.4-7.39Z"></path><path class="cls-2" d="m781.85,192.68c0-7.05,4.86-11.11,10.42-11.11,2.68,0,4.63,1.07,6.16,2.41l-2.18,2.87c-1.15-1.03-2.34-1.65-3.79-1.65-3.52,0-6.05,2.99-6.05,7.47s2.41,7.39,5.94,7.39c1.76,0,3.33-.84,4.59-1.91l1.8,2.91c-1.91,1.72-4.4,2.6-6.81,2.6-5.71,0-10.07-4.02-10.07-10.99Z"></path><path class="cls-2" d="m804.45,175.57c0-1.57,1.19-2.6,2.8-2.6s2.83,1.04,2.83,2.6-1.22,2.6-2.83,2.6-2.8-1.07-2.8-2.6Zm.61,6.55h4.36v21.06h-4.36v-21.06Z"></path><path class="cls-2" d="m818.65,196.28v-10.64h-3.06v-3.29l3.26-.23.5-5.82h3.71v5.82h5.48v3.52h-5.48v10.68c0,2.53.88,3.83,3.06,3.83.73,0,1.65-.23,2.26-.5l.81,3.26c-1.19.38-2.6.77-4.14.77-4.75,0-6.4-2.95-6.4-7.39Z"></path><path class="cls-2" d="m834.43,175.57c0-1.57,1.19-2.6,2.8-2.6s2.83,1.04,2.83,2.6-1.22,2.6-2.83,2.6-2.8-1.07-2.8-2.6Zm.61,6.55h4.36v21.06h-4.36v-21.06Z"></path><path class="cls-2" d="m846.46,192.68c0-7.05,4.71-11.11,9.92-11.11s9.92,4.06,9.92,11.11-4.71,10.99-9.92,10.99-9.92-4.02-9.92-10.99Zm15.32,0c0-4.48-2.07-7.47-5.4-7.47s-5.36,2.99-5.36,7.47,2.07,7.39,5.36,7.39,5.4-2.95,5.4-7.39Z"></path><path class="cls-2" d="m873.38,182.12h3.6l.34,2.91h.12c1.95-1.88,4.1-3.45,6.97-3.45,4.48,0,6.47,2.99,6.47,8.35v13.25h-4.4v-12.71c0-3.64-1.07-5.09-3.56-5.09-1.95,0-3.29,1-5.17,2.87v14.93h-4.36v-21.06Z"></path></g></g><rect class="cls-5" x="91.47" y="123.58" width="74.93" height="23.36"></rect><rect class="cls-5" x="96.64" y="50.17" width="63.73" height="18.44"></rect><rect class="cls-5" x="2.27" y="50.17" width="63.73" height="18.44"></rect><rect class="cls-5" x="191.94" y="50.17" width="63.73" height="18.44"></rect></svg></a>
+    <table class="tblock">
+      <tr><td class="k">圖名</td><td class="v">行事曆・每日早報・活動報名<span class="trial">試用版</span></td></tr>
+      <tr><td class="k">日期</td><td class="v num" id="tbDate"></td></tr>
+      <tr><td class="k">資料</td><td class="v" id="tbData">讀取中…</td></tr>
+    </table>
+  </div>
+  <nav class="bar">
+    <button class="btn solid" id="meBtn" onclick="getMe()?openMine():openLogin()">建築師登入</button>
+    <button class="btn" onclick="openMine()">我的報名</button>
+    <button class="btn" onclick="openSub()">訂閱每日早報通知</button>
+    <button class="btn" onclick="openAdmin()">幹部專區</button>
+    <a class="btn" href="https://hccarch.org.tw/" target="_blank" rel="noopener">公會網站</a>
+  </nav>
+</header>
+
+<div id="welcome"></div>
+
+<section class="hero">
+  <div class="axes" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>
+  <div class="hero-in">
+    <div>
+      <div class="en">HSINCHU COUNTY ARCHITECTS ASSOCIATION</div>
+      <h1>公會行事曆</h1>
+      <div class="dim"><i style="left:33%"></i><i style="left:66%"></i>公會活動｜社團活動｜課程與報名</div>
+    </div>
+    <div class="date"><b class="num" id="heroDate"></b><div id="heroSub"></div></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div id="netNote"></div>
+  <div class="sec"><span class="bub"><b>01</b><i>A-1</i></span><h2>公會每日早報</h2><span class="ln"></span><span class="sn">DAILY BRIEF</span></div>
+  <section class="sheet" id="paper"></section>
+
+  <div class="sec"><span class="bub"><b>02</b><i>A-2</i></span><h2>行事曆</h2><span class="ln"></span><span class="sn">CALENDAR</span></div>
+  <div class="tabs" id="tabs">
+    <button data-v="cal" class="on">月曆</button>
+    <button data-v="list">活動清單</button>
+    <button data-v="year">年度總覽</button>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="filters">
+    <label><input type="checkbox" id="fHc"> 只看新竹縣市</label>
+    <label><input type="checkbox" id="fOut" checked> 顯示外縣市</label>
+    <label><input type="checkbox" id="fSign"> 只看可報名</label>
+  </div>
+  <div id="view"></div>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <table class="ft">
+      <tr><td class="k">地址</td><td>新竹縣竹北市縣政五街 32 巷 8 號 8 樓之 2</td></tr>
+      <tr><td class="k">電話</td><td class="num">(03)656-7878</td></tr>
+      <tr><td class="k">瀏覽人次</td><td class="num" id="cnt">累計 <b>—</b> 人次・今日 <b>—</b> 人次</td></tr>
+      <tr><td class="k">版次</td><td class="num">V2.3（民國 115 年 12 月 16 日 發布）</td></tr>
+      <tr><td class="k">製作</td><td>築匠建築師事務所 姜智勻建築師 製作</td></tr>
+    </table>
+    <svg width="190" height="40" viewBox="0 0 190 40" aria-label="比例尺"><g fill="none" stroke="#F3EADF" stroke-width="1.2"><rect x="5" y="12" width="180" height="8"/></g><rect x="5" y="12" width="30" height="8" fill="#F3EADF"/><rect x="65" y="12" width="30" height="8" fill="#F3EADF"/><rect x="125" y="12" width="60" height="8" fill="#C19655"/><g fill="#F3EADF" font-size="10" font-family="sans-serif" text-anchor="middle"><text x="5" y="34">0</text><text x="35" y="34">1</text><text x="65" y="34">2</text><text x="125" y="34">4</text><text x="186" y="34" text-anchor="end">6M</text></g></svg>
+  </div>
+</footer>
+
+<div class="mask" id="mask" onclick="if(event.target===this)closeDlg()"><div class="dlg" id="dlg"></div></div>
+
+<script>
+/* ═══ 設定：日後轉移到公會帳號時，只要改這裡 ═══ */
+const CFG = {
+  API:   'https://script.google.com/macros/s/AKfycbw6q34HBr_znlwOhHcgzv0swVUTI2RmG3Zl8C2-eeCFxUr85KZeFSrA_9bQ4nVtCszFmg/exec',  // 後台網址
+  SHEET: 'https://docs.google.com/spreadsheets/d/1OBcctAqqA59j-V2OQIzkGp5WzVyAIpiRQK9d2ZsFOwM/edit',                         // 幹部用的試算表
+};
+const SNAP = [{"id": "e02", "date": "2026-11-20", "time": "13:30", "end_time": "16:30", "cat": "公文", "region": "外縣市", "city": "臺北市", "title": "2026 GRESB 台灣年會永續不動產論壇暨頒獎典禮", "org": "信義房屋", "place": "政大公企中心 A2 國際會議廳", "doc": "1151118-1332"}, {"id": "e03", "date": "2026-12-04", "cat": "公文", "region": "外縣市", "city": "臺北市", "title": "室內家電與空間能效評估社區訪談與住戶說明會（北部場）", "org": "台灣綠建築發展協會", "place": "集思台大會議中心 尼采廳", "doc": "1151127-1392"}, {"id": "e04", "date": "2026-12-05", "cat": "公文", "region": "新竹市", "city": "新竹市", "title": "報名截止：新竹市建造執照及雜項執照簽證抽查缺失研討教育訓練", "org": "新竹市建築師公會", "place": "", "note": "報名表傳真至新竹市建築師公會", "doc": "1151127-1397", "due": true}, {"id": "e05", "date": "2026-12-08", "time": "10:00", "cat": "公文", "region": "外縣市", "city": "臺北市", "title": "修正應施檢驗層積材類及結構用集成材檢驗規定說明會", "org": "經濟部標準檢驗局", "place": "標準檢驗局簡報室（臺北市中正區濟南路一段 4 號行政大樓 2 樓）；線上視訊併行", "signup": {"type": "external", "text": "依公文線上報名"}, "doc": "1151202-1415"}, {"id": "e07", "date": "2026-12-09", "cat": "公文", "region": "外縣市", "city": "線上", "title": "地籍圖資網路便民服務系統（土地試分割、簡化建物第一次測量）線上推廣會議", "org": "內政部", "place": "線上", "doc": "1151123-1350"}, {"id": "e06", "date": "2026-12-09", "time": "14:00", "cat": "公文", "region": "新竹市", "city": "新竹市", "title": "115 年度建造執照及雜項執照簽證項目抽查缺失態樣研討暨提升建築許可品質作業教育訓練", "org": "新竹市政府、新竹市建築師公會（本會協辦）", "place": "新竹市稅務局 7 樓視聽教室", "note": "參與新竹縣、市協檢（審）建築師請務必參加；建築師事務所從業人員限 60 位；可列建築師開業證書換證研習時數", "signup": {"type": "external", "text": "報名表 12 月 5 日前傳真至新竹市建築師公會"}, "doc": "1151127-1397", "reg_end": "2026-12-05"}, {"id": "e08", "date": "2026-12-11", "cat": "公文", "region": "外縣市", "city": "書面回覆", "title": "回覆截止：內政部預告修正「建築技術規則」設計施工編部分條文，書面意見送全國公會", "org": "全國建築師公會", "place": "", "doc": "1151118-1335", "due": true}, {"id": "e09", "date": "2026-12-14", "time": "10:00", "end_time": "12:00", "cat": "公文", "region": "外縣市", "city": "臺中市", "title": "臺中市開發行為涉及有形文化資產查詢系統操作教育訓練（第 2 次）", "org": "臺中市文化資產處", "place": "臺中市政府文心第二市政大樓 3 樓會議室", "doc": "1151207-1430"}, {"id": "e10", "date": "2026-12-15", "cat": "公文", "region": "外縣市", "city": "臺中市", "title": "115 年度建築物無障礙生活環境系列講習（第十場）", "org": "臺中市建築師公會", "place": "", "doc": "1151127-1395"}, {"id": "e11", "date": "2026-12-15", "cat": "公文", "region": "外縣市", "city": "臺中市", "title": "115 年度無障礙生活環境法令說明會（第四場）", "org": "臺中市建築師公會", "place": "", "doc": "1151127-1396"}, {"id": "e12", "date": "2026-12-16", "time": "09:00", "end_time": "16:30", "cat": "公文", "region": "外縣市", "city": "新北市", "title": "工程爭議求償及履約管理實務等課程（第 1 天）", "org": "臺灣營建研究院", "place": "臺灣營建研究院（新北市新店區中興路二段 190 號 11 樓）", "doc": "1151111-1313"}, {"id": "e13", "date": "2026-12-17", "time": "13:30", "end_time": "17:00", "cat": "公文", "region": "外縣市", "city": "臺北市", "title": "既有建築物能效專業人員培訓與回訓", "org": "台灣建築中心（內政部建築研究所委託）", "place": "政治大學公企中心 A1001CB 會議教室（臺北市大安區金華街 187 號）；Teams 線上同步", "note": "現場 60 人額滿為止，線上不限人數", "signup": {"type": "external", "text": "依公文線上報名"}, "doc": "1151201-1406"}, {"id": "c01", "date": "2026-12-18", "time": "12:00", "end_time": "14:00", "cat": "社團", "region": "本會", "city": "新竹縣", "title": "書法社 社團活動", "org": "本會書法社", "place": "新竹縣建築師公會（竹北市縣政五街 32 巷 8 號 8 樓之 2）", "src": "匠提供", "signup": {"type": "internal", "text": "本網頁報名"}}, {"id": "c02", "date": "2026-12-18", "time": "14:00", "end_time": "15:30", "cat": "社團", "region": "本會", "city": "新竹縣", "title": "太極拳社 社團活動", "org": "本會太極社", "place": "新竹縣建築師公會（竹北市縣政五街 32 巷 8 號 8 樓之 2）", "src": "匠提供；行事曆記 14:00～15:00", "signup": {"type": "internal", "text": "本網頁報名"}}, {"id": "c03", "date": "2026-12-18", "time": "17:30", "end_time": "22:30", "cat": "公會", "region": "本會", "city": "新竹縣", "title": "新竹縣理監事座談暨中部九縣市建築師公會聯誼餐敘", "org": "新竹縣建築師公會", "place": "竹北市 八庵餐廳", "src": "匠行事曆", "signup": {"type": "internal", "text": "本網頁報名"}}, {"id": "e14", "date": "2026-12-22", "time": "09:00", "end_time": "16:30", "cat": "公文", "region": "外縣市", "city": "新北市", "title": "工程爭議求償及履約管理實務等課程（第 2 天）", "org": "臺灣營建研究院", "place": "臺灣營建研究院（新北市新店區中興路二段 190 號 11 樓）", "doc": "1151111-1313"}, {"id": "e15", "date": "2026-12-26", "time": "08:00", "end_time": "18:00", "cat": "公文", "region": "外縣市", "city": "基隆市", "title": "115 年全國建築師盃籃球邀請賽", "org": "全國建築師公會", "place": "國立臺灣海洋大學育樂館（基隆市中正區北寧路 2 號）", "note": "上午 8 時報到、9 時開賽；當晚 6 時聯誼餐敘", "signup": {"type": "external", "text": "報名至 12 月 4 日下午 5 時止（已截止）"}, "doc": "1151123-1348", "reg_end": "2026-12-04"}, {"id": "e16", "date": "2026-12-31", "cat": "公文", "region": "外縣市", "city": "書面回覆", "title": "回覆截止：「中央機關未達公告金額採購招標辦法」第 2 條修正草案意見送全國公會", "org": "全國建築師公會", "place": "", "doc": "1151201-1405", "due": true}, {"id": "c04", "date": "2027-01-15", "time": "18:00", "cat": "公會", "region": "本會", "city": "新竹縣", "title": "新竹縣、新竹市建築師公會聯合尾牙", "org": "新竹縣建築師公會、新竹市建築師公會", "place": "竹北市 中興里活動中心", "signup": {"type": "internal", "text": "本網頁報名"}, "src": "匠提供；行事曆記全日「公會尾牙」"}];   // 備份資料（連不上後台時使用）
+const DOCS = [{"type": "代轉公文", "date": "115.12.14", "no": "1151214-1437", "title": "轉知經濟部公告國家標準含制定修訂及廢止共23種，請貴會轉知所屬會員", "path": "2026/12/1151214-1437-轉知經濟部公告國家標準含制定修訂及廢止共23種，請貴會轉知所屬會員.pdf"}, {"type": "招標公告", "date": "115.12.07", "no": "1151207-1431", "title": "臺中市政府 函檢送本府辦理豐原車站東側豐原區翁明段659地號等12筆土地都市更新事業公開評選實施者招商公告及招商資訊惠請協助轉知所屬踴躍參加招商說明會", "path": "2026/12/1151207-1431-臺中市政府-函檢送本府辦理豐原車站東側豐原區翁明段659地號等12筆土地都市更新事業公開評選實施者招商公告及招商資訊惠請協助轉知所屬踴躍參加招商說明會.pdf"}, {"type": "代轉公文", "date": "115.12.07", "no": "1151207-1430", "title": "轉知臺中市文化資產處檢送該處委託群琁地理資訊顧問股份有限公司辦理臺中市開發行為涉及有形文化資產查詢系統建置計畫第2次系統操作教育訓練簡章機關及民眾場次各1份", "path": "2026/12/1151207-1430-轉知臺中市文化資產處檢送該處委託群琁地理資訊顧問股份有限公司辦理臺中市開發行為涉及有形文化資產查詢系統建置計畫第2次系統操作教育訓練簡章機關及民眾場次各1份.pdf"}, {"type": "代轉公文", "date": "115.12.07", "no": "1151207-1429", "title": "轉知新北市政府有關訂定新北市古蹟歷史建築紀念建築土地容積移轉許可審查要點及配合修正新北市政府辦理都市計畫容積移轉申請移入容積量體評定原則第三點附表並自1160101生效", "path": "2026/12/1151207-1429-轉知新北市政府有關訂定新北市古蹟歷史建築紀念建築土地容積移轉許可審查要點及配合修正新北市政府辦理都市計畫容積移轉申請移入容積量體評定原則第三點附表並自1160101生效.pdf"}, {"type": "一般公文", "date": "115.12.07", "no": "1151207-1428", "title": "新竹市政府函 訂於115年11月26日舉辦新竹市建築工程施工管理與安全衛生暨使照竣工查驗實務研習會申請納為建築師開業證書申請換發之研習證明時數1案。", "path": "2026/12/1151207-1428-新竹市政府函-訂於115年11月26日舉辦新竹市建築工程施工管理與安全衛生暨使照竣工查驗實務研習會申請納為建築師開業證書申請換發之研習證明時數1案。.pdf"}, {"type": "代轉公文", "date": "115.12.07", "no": "1151207-1427", "title": "轉知內政部「防火避難綜合檢討執行要點」第4點發布令", "path": "2026/12/1151207-1427-轉知內政部「防火避難綜合檢討執行要點」第4點發布令.pdf"}, {"type": "一般公文", "date": "115.12.07", "no": "1151207-1424", "title": "內政部國土管理署函 114 115年度推動建置數值式BIM3D建物圖資計畫案建照設計階段模型資訊操作培訓課程報名簡章1份", "path": "2026/12/1151207-1424-內政部國土管理署函-114-115年度推動建置數值式BIM3D建物圖資計畫案建照設計階段模型資訊操作培訓課程報名簡章1份.pdf"}, {"type": "一般公文", "date": "115.12.07", "no": "1151207-1422", "title": "內政部國土管理署函 為防範個人資料外洩衍生詐騙案件如發現應即通知當事人揭露相關防詐警訊", "path": "2026/12/1151207-1422-內政部國土管理署函-為防範個人資料外洩衍生詐騙案件如發現應即通知當事人揭露相關防詐警訊.pdf"}, {"type": "代轉公文", "date": "115.12.02", "no": "1151202-1415", "title": "轉知經濟部標準檢驗局訂於115年12月8日（星期二）上午10時舉辦「修正應施檢驗層積材類及結構用集成材檢驗規定說明會」", "path": "2026/12/1151202-1415-轉知經濟部標準檢驗局訂於115年12月8日（星期二）上午10時舉辦「修正應施檢驗層積材類及結構用集成材檢驗規定說明會」.pdf"}, {"type": "其他", "date": "115.12.01", "no": "1151201-1406", "title": "財團法人台灣建築中心 函本中心受內政部建築研究所委託，訂於115年12月17日辦理「既有建築物能效專業人員培訓與回訓」，敬請惠予轉知所屬會員踴躍報名參加", "path": "2026/12/1151201-1406-財團法人台灣建築中心-函本中心受內政部建築研究所委託，訂於115年12月17日辦理「既有建築物能效專業人員培訓與回訓」，敬請惠予轉知所屬會員踴躍報名參加.pdf"}, {"type": "全國公會公文", "date": "115.12.01", "no": "1151201-1405", "title": "全國公會函 中央機關未達公告金額採購招標辦法第2條修正草案總說明及條文對照表各乙份", "path": "2026/12/1151201-1405-全國公會函-中央機關未達公告金額採購招標辦法第2條修正草案總說明及條文對照表各乙份.pdf"}, {"type": "其他", "date": "115.11.27", "no": "1151127-1397", "title": "新竹市建築師公會函 115年度建造執照及雜項執照簽證項目抽查缺失態樣研討暨提升建築許可品質作業教育訓練課程", "path": "2026/11/1151127-1397-新竹市建築師公會函-115年度建造執照及雜項執照簽證項目抽查缺失態樣研討暨提升建築許可品質作業教育訓練課程.pdf"}, {"type": "其他", "date": "115.11.27", "no": "1151127-1396", "title": "社團法人台中建築師公會函 115年度建築物無障礙設施檢查暨生活環境推動計畫專業委託服務案法令說明會", "path": "2026/11/1151127-1396-社團法人台中建築師公會函-115年度建築物無障礙設施檢查暨生活環境推動計畫專業委託服務案法令說明會-.pdf"}, {"type": "其他", "date": "115.11.27", "no": "1151127-1395", "title": "社團法人台中建築師公會函 115年度建築物無障礙設施檢查暨生活環境推動計畫專業委託服務案第十場講習", "path": "2026/11/1151127-1395-社團法人台中建築師公會函-115年度建築物無障礙設施檢查暨生活環境推動計畫專業委託服務案第十場講習-.pdf"}, {"type": "其他", "date": "115.11.27", "no": "1151127-1392", "title": "社團法人台灣綠建築發展協會函 本會辦理四場次室內家電與空間進行能效評估之社區訪談與住戶說明會", "path": "2026/11/1151127-1392-社團法人台灣綠建築發展協會函-本會辦理四場次室內家電與空間進行能效評估之社區訪談與住戶說明會-.pdf"}, {"type": "全國公會公文", "date": "115.11.27", "no": "1151127-1391", "title": "全國公會函 本會雜誌社建築作品熱烈徵集中轉知所屬會員踴躍投稿", "path": "2026/11/1151127-1391-全國公會函-本會雜誌社建築作品熱烈徵集中轉知所屬會員踴躍投稿.pdf"}, {"type": "代轉公文", "date": "115.11.23", "no": "1151123-1355", "title": "轉知文化部檢送臺北市政府消防局函有關辦理古蹟、歷史建築、紀念建築及聚落建築群因應計畫涉及消防安全設備設計規劃事宜，應依消防法相關規定委託消防設備人員辦理", "path": "2026/11/1151123-1355-轉知文化部檢送臺北市政府消防局函有關辦理古蹟、歷史建築、紀念建築及聚落建築群因應計畫涉及消防安全設備設計規劃事宜，應依消防法相關規定委託消防設備人員辦理.pdf"}, {"type": "代轉公文", "date": "115.11.23", "no": "1151123-1354", "title": "轉知國土署1021研商115年度公共建築物無障礙生活環境業務督導檢討會議紀錄1份", "path": "2026/11/1151123-1354-轉知國土署1021研商115年度公共建築物無障礙生活環境業務督導檢討會議紀錄1份.pdf"}, {"type": "代轉公文", "date": "115.11.23", "no": "1151123-1353", "title": "轉知內政部修正發布「加強山坡地雜項執照審查及施工查驗執行要點」第6點", "path": "2026/11/1151123-1353-轉知內政部修正發布「加強山坡地雜項執照審查及施工查驗執行要點」第6點.pdf"}, {"type": "代轉公文", "date": "115.11.23", "no": "1151123-1352", "title": "轉知經濟部釋示有關單獨申請雜項執照（圍牆）是否適用「建築物設置透水保水或滯洪設施適用範圍及容量標準」", "path": "2026/11/1151123-1352-轉知經濟部釋示有關單獨申請雜項執照（圍牆）是否適用「建築物設置透水保水或滯洪設施適用範圍及容量標準」.pdf"}, {"type": "代轉公文", "date": "115.11.23", "no": "1151123-1351", "title": "轉知內政部與經濟部共同編製之「建築物設置太陽光電發電設備標準法規與實務問答宣導手冊」", "path": "2026/11/1151123-1351-轉知內政部與經濟部共同編製之「建築物設置太陽光電發電設備標準法規與實務問答宣導手冊」.pdf"}, {"type": "代轉公文", "date": "115.11.23", "no": "1151123-1350", "title": "轉知內政部訂於129辦理「地籍圖資網路便民服務系統之土地試分割、簡化建物第一次測量及土地複丈規費服務」線上推廣會議", "path": "2026/11/1151123-1350-轉知內政部訂於129辦理「地籍圖資網路便民服務系統之土地試分割、簡化建物第一次測量及土地複丈規費服務」線上推廣會議.pdf"}, {"type": "全國公會公文", "date": "115.11.23", "no": "1151123-1348", "title": "全國公會函 1151226 115年全國建築師盃籃球邀請賽", "path": "2026/11/1151123-1348-全國公會函-1151226-115年全國建築師盃籃球邀請賽.pdf"}, {"type": "全國公會公文", "date": "115.11.23", "no": "1151123-1346", "title": "全國公會函 綠建築專章電子畫評估系統續約作業", "path": "2026/11/1151123-1346-全國公會函-綠建築專章電子畫評估系統續約作業.pdf"}, {"type": "其他", "date": "115.11.23", "no": "1151123-1345", "title": "財團法人臺灣營建研究院書函 2026台灣混凝土應用與技術研討會", "path": "2026/11/1151123-1345-財團法人臺灣營建研究院書函-2026台灣混凝土應用與技術研討會.pdf"}, {"type": "一般公文", "date": "115.11.18", "no": "1151118-1340", "title": "社團法人臺中市建築師公會函 115年度建築物無障礙設施檢查暨生活環境推動計畫實務工作坊交流座談會", "path": "2026/11/1151118-1340-社團法人臺中市建築師公會函-115年度建築物無障礙設施檢查暨生活環境推動計畫實務工作坊交流座談會.pdf"}, {"type": "一般公文", "date": "115.11.18", "no": "1151118-1336", "title": "行政院公共工程委員會函 中央機關未達公告金額採購招標辦法第2條修正草案總說明及調為對照表各1份", "path": "2026/11/1151118-1336-行政院公共工程委員會函-中央機關未達公告金額採購招標辦法第2條修正草案總說明及調為對照表各1份.pdf"}, {"type": "全國公會公文", "date": "115.11.18", "no": "1151118-1335", "title": "全國公會函 內政部預告修正「建築技術規則」建築設計施工編部分條文，請貴會1211前研提書面意見", "path": "2026/11/1151118-1335-全國公會函-內政部預告修正「建築技術規則」建築設計施工編部分條文，請貴會1211前研提書面意見.pdf"}, {"type": "代轉公文", "date": "115.11.18", "no": "1151118-1334", "title": "轉知內政部已指定財團法人消防安全中心基金會為辦理防火避難綜合檢討評定書之專業機構", "path": "2026/11/1151118-1334-轉知內政部已指定財團法人消防安全中心基金會為辦理防火避難綜合檢討評定書之專業機構.pdf"}, {"type": "代轉公文", "date": "115.11.18", "no": "1151118-1333", "title": "轉知經濟部公告制定及修訂國家標準共15種，詳如附件", "path": "2026/11/1151118-1333-轉知經濟部公告制定及修訂國家標準共15種，詳如附件.pdf"}, {"type": "代轉公文", "date": "115.11.18", "no": "1151118-1332", "title": "轉知信義房屋股份有限公司2026年11月20日五舉辦有關「2026年GRESB台灣年會永續不動產論壇暨頒獎典禮」", "path": "2026/11/1151118-1332-轉知信義房屋股份有限公司2026年11月20日五舉辦有關「2026年GRESB台灣年會永續不動產論壇暨頒獎典禮」.pdf"}, {"type": "一般公文", "date": "115.11.16", "no": "1151116-1330", "title": "新竹縣政府 函訂定「新竹縣政府辦理建造執照及雜項執照展延復審期限處理原則」，並自即日生效", "path": "2026/11/1151116-1330-新竹縣政府-函訂定「新竹縣政府辦理建造執照及雜項執照展延復審期限處理原則」，並自即日生效.pdf"}, {"type": "一般公文", "date": "115.11.16", "no": "1151116-1329", "title": "東南科技大學 函本校營建科技與防災研究所辦理「營建科技與防災碩士專班」學程，招生訊息敬請惠予公告周知，並鼓勵所屬轄人員報名進修", "path": "2026/11/1151116-1329-東南科技大學-函本校營建科技與防災研究所辦理「營建科技與防災碩士專班」學程，招生訊息敬請惠予公告周知，並鼓勵所屬轄人員報名進修.pdf"}, {"type": "一般公文", "date": "115.11.16", "no": "1151116-1328", "title": "新竹市政府 函為提升本市建築工程施工安全、施工管理及提升品質，本府辦理「新竹市建築工程施工管理與安全衛生暨使照竣工查驗實務研討」研習會", "path": "2026/11/1151116-1328-新竹市政府-函為提升本市建築工程施工安全、施工管理及提升品質，本府辦理「新竹市建築工程施工管理與安全衛生暨使照竣工查驗實務研討」研習會.pdf"}, {"type": "招標公告", "date": "115.11.11", "no": "1151111-1323", "title": "國家漫畫博物館籌備處 函為擴大本機關「國家漫畫博物館東北側園區（臺中地方法院舊宿舍群）修復工程採購案（案號115 1 10002）", "path": "2026/11/1151111-1323-國家漫畫博物館籌備處-函為擴大本機關「國家漫畫博物館東北側園區（臺中地方法院舊宿舍群）修復工程採購案（案號115-1-10002）.pdf"}, {"type": "招標公告", "date": "115.11.11", "no": "1151111-1322", "title": "國家漫畫博物館籌備處 函有關本處辦理「國家漫畫博物館臺中刑務所官舍群北側園區修復再利用工程案案號：115 1 10003", "path": "2026/11/1151111-1322-國家漫畫博物館籌備處-函有關本處辦理「國家漫畫博物館臺中刑務所官舍群北側園區修復再利用工程案案號：115-1-10003.pdf"}, {"type": "其他", "date": "115.11.11", "no": "1151111-1321", "title": "社團法人中華專業人才協會 函因應建築物裝修、節能、維護與管理需求，檢送「提升職能計畫」1份，請轉知工程、總務、營繕以及ESG永續部門同仁參加", "path": "2026/11/1151111-1321-社團法人中華專業人才協會-函因應建築物裝修、節能、維護與管理需求，檢送「提升職能計畫」1份，請轉知工程、總務、營繕以及ESG永續部門同仁參加.pdf"}, {"type": "一般公文", "date": "115.11.11", "no": "1151111-1316", "title": "勞動部職業安全衛生署函 營造工程職業安全衛生源頭管理承攬管理及統合管理執行注意事項教育訓練", "path": "2026/11/1151111-1316-勞動部職業安全衛生署函-營造工程職業安全衛生源頭管理承攬管理及統合管理執行注意事項教育訓練.pdf"}, {"type": "一般公文", "date": "115.11.11", "no": "1151111-1314", "title": "新竹縣政府函 歷史建築湖口波羅汶鍾家圓環窯所定著土地地號調整公告1份", "path": "2026/11/1151111-1314-新竹縣政府函-歷史建築湖口波羅汶鍾家圓環窯所定著土地地號調整公告1份.pdf"}, {"type": "其他", "date": "115.11.11", "no": "1151111-1313", "title": "財團法人臺灣營建研究院函 1151216.22 辦理工程爭議求償及履約管理實務等課程", "path": "2026/11/1151111-1313-財團法人臺灣營建研究院函-1151216.22-辦理工程爭議求償及履約管理實務等課程.pdf"}];
+const HSNAP = [{"d": "2026-01-01", "n": "開國紀念日", "t": "放假"}, {"d": "2026-02-15", "n": "小年夜", "t": "放假"}, {"d": "2026-02-16", "n": "農曆除夕", "t": "放假"}, {"d": "2026-02-17", "n": "春節", "t": "放假"}, {"d": "2026-02-18", "n": "春節", "t": "放假"}, {"d": "2026-02-19", "n": "春節", "t": "放假"}, {"d": "2026-02-20", "n": "補假", "t": "放假"}, {"d": "2026-02-27", "n": "補假", "t": "放假"}, {"d": "2026-02-28", "n": "和平紀念日", "t": "放假"}, {"d": "2026-03-03", "n": "元宵節", "t": "節慶"}, {"d": "2026-03-08", "n": "婦女節", "t": "節慶"}, {"d": "2026-03-12", "n": "植樹節", "t": "節慶"}, {"d": "2026-03-29", "n": "青年節", "t": "節慶"}, {"d": "2026-04-03", "n": "補假", "t": "放假"}, {"d": "2026-04-04", "n": "兒童節", "t": "放假"}, {"d": "2026-04-05", "n": "清明節", "t": "放假"}, {"d": "2026-04-06", "n": "補假", "t": "放假"}, {"d": "2026-05-01", "n": "勞動節", "t": "放假"}, {"d": "2026-05-10", "n": "母親節", "t": "節慶"}, {"d": "2026-06-19", "n": "端午節", "t": "放假"}, {"d": "2026-08-08", "n": "父親節", "t": "節慶"}, {"d": "2026-08-19", "n": "七夕", "t": "節慶"}, {"d": "2026-08-27", "n": "中元節", "t": "節慶"}, {"d": "2026-09-01", "n": "義民節", "t": "節慶"}, {"d": "2026-09-25", "n": "中秋節", "t": "放假"}, {"d": "2026-09-28", "n": "孔子誕辰紀念日/教師節", "t": "放假"}, {"d": "2026-10-09", "n": "補假", "t": "放假"}, {"d": "2026-10-10", "n": "國慶日", "t": "放假"}, {"d": "2026-10-18", "n": "重陽節", "t": "節慶"}, {"d": "2026-10-25", "n": "臺灣光復暨金門古寧頭大捷紀念日", "t": "放假"}, {"d": "2026-10-26", "n": "補假", "t": "放假"}, {"d": "2026-12-22", "n": "冬至", "t": "節慶"}, {"d": "2026-12-25", "n": "聖誕節", "t": "節慶"}, {"d": "2026-12-25", "n": "行憲紀念日", "t": "放假"}, {"d": "2027-01-01", "n": "開國紀念日", "t": "放假"}, {"d": "2027-01-23", "n": "尾牙", "t": "節慶"}, {"d": "2027-02-04", "n": "小年夜", "t": "放假"}, {"d": "2027-02-05", "n": "農曆除夕", "t": "放假"}, {"d": "2027-02-06", "n": "春節", "t": "放假"}, {"d": "2027-02-07", "n": "春節", "t": "放假"}, {"d": "2027-02-08", "n": "春節", "t": "放假"}, {"d": "2027-02-09", "n": "補假", "t": "放假"}, {"d": "2027-02-10", "n": "補假", "t": "放假"}, {"d": "2027-02-20", "n": "元宵節", "t": "節慶"}, {"d": "2027-02-28", "n": "和平紀念日", "t": "放假"}, {"d": "2027-03-01", "n": "補假", "t": "放假"}, {"d": "2027-03-08", "n": "婦女節", "t": "節慶"}, {"d": "2027-03-12", "n": "植樹節", "t": "節慶"}, {"d": "2027-03-29", "n": "青年節", "t": "節慶"}, {"d": "2027-04-04", "n": "兒童節", "t": "放假"}, {"d": "2027-04-05", "n": "清明節", "t": "放假"}, {"d": "2027-04-06", "n": "補假", "t": "放假"}, {"d": "2027-04-30", "n": "補假", "t": "放假"}, {"d": "2027-05-01", "n": "勞動節", "t": "放假"}, {"d": "2027-05-09", "n": "母親節", "t": "節慶"}, {"d": "2027-06-09", "n": "端午節", "t": "放假"}, {"d": "2027-08-08", "n": "七夕・父親節", "t": "節慶"}, {"d": "2027-08-16", "n": "中元節", "t": "節慶"}, {"d": "2027-08-21", "n": "義民節", "t": "節慶"}, {"d": "2027-09-15", "n": "中秋節", "t": "放假"}, {"d": "2027-09-28", "n": "孔子誕辰紀念日/教師節", "t": "放假"}, {"d": "2027-10-08", "n": "重陽節", "t": "節慶"}, {"d": "2027-10-10", "n": "國慶日", "t": "放假"}, {"d": "2027-10-11", "n": "補假", "t": "放假"}, {"d": "2027-10-25", "n": "臺灣光復暨金門古寧頭大捷紀念日", "t": "放假"}, {"d": "2027-12-22", "n": "冬至", "t": "節慶"}, {"d": "2027-12-24", "n": "補假", "t": "放假"}, {"d": "2027-12-25", "n": "聖誕節", "t": "節慶"}, {"d": "2027-12-25", "n": "行憲紀念日", "t": "放假"}, {"d": "2027-12-31", "n": "補假", "t": "放假"}, {"d": "2028-01-12", "n": "尾牙", "t": "節慶"}];  // 國定假日與節慶備份（人事行政總處辦公日曆表）
+const UP = 'https://hccarch.org.tw/wp-content/uploads/';
+const CATS = {'公會':'公會活動','社團':'社團活動','公文':'公文轉知課程・報名'};
+const WK = '日一二三四五六';
+const qs = new URLSearchParams(location.search);
+const TODAY = qs.get('d') || iso(new Date());
+const docMap = Object.fromEntries(DOCS.map(d=>[d.no,d]));
+const ME_KEY = 'hcaa_me';
+let EVENTS = [], COUNTS = {}, SIGNUPS = {}, HOL = {}, LIVE = false, UPDATED = '';
+let cur = {y:+TODAY.slice(0,4), m:+TODAY.slice(5,7)}, view = 'cal';
+
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dt(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function addDays(s,n){const d=dt(s);d.setDate(d.getDate()+n);return iso(d)}
+function roc(s){const d=dt(s);return (d.getFullYear()-1911)+'/'+(d.getMonth()+1)+'/'+d.getDate()}
+function md(s){const d=dt(s);return (d.getMonth()+1)+'/'+d.getDate()+'（'+WK[d.getDay()]+'）'}
+function n0(x){return Number(x||0).toLocaleString('zh-TW')}
+function isHc(e){return e.region==='新竹縣'||e.region==='新竹市'||e.region==='本會'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tagHc(e){return (e.region==='新竹縣'||e.region==='新竹市')?'<span class="tag hc">'+esc(e.region)+'</span>':''}
+function tagCity(e){return e.city?'<span class="tag city">'+esc(e.city)+'</span>':''}
+function tagCat(c){return '<span class="tag" style="background:var(--b-'+c+');color:var(--c-'+c+');border:1px solid var(--c-'+c+')">'+CATS[c]+'</span>'}
+function canSign(e){return !!(e.signup&&e.signup.type==='internal'&&e.date>=TODAY&&(!e.reg_end||e.reg_end>=TODAY))}
+function tagSign(e){return canSign(e)?'<span class="tag sg">可報名</span>':''}
+function short(s){return s.length>58?s.slice(0,58)+'…':s}
+function evById(id){return EVENTS.find(x=>x.id===id)}
+/* 公文轉出的課程、報名：活動日已過或報名已截止就不顯示；公會、社團活動保留 */
+function prep(arr){return arr.filter(e=>!(e.cat==='公文'&&(e.date<TODAY||(e.reg_end&&e.reg_end<TODAY))))}
+function filtered(){
+  const hc=$('fHc').checked, out=$('fOut').checked, sg=$('fSign').checked;
+  return EVENTS.filter(e=>(!hc||isHc(e))&&(out||e.region!=='外縣市')&&(!sg||canSign(e))).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+}
+function $(id){return document.getElementById(id)}
+/* ── 國定假日與節慶 ── */
+function setHol(a){HOL={};a.forEach(h=>(HOL[h.d]=HOL[h.d]||[]).push(h));Object.values(HOL).forEach(L=>L.sort((x,y)=>(x.t==='放假'?0:1)-(y.t==='放假'?0:1)))}
+function isOff(s){return (HOL[s]||[]).some(h=>h.t==='放假')}
+function holTxt(s){return (HOL[s]||[]).map(h=>h.n+(h.t==='放假'&&h.n!=='補假'?'（放假）':'')).join('・')}
+function holHtml(s){return (HOL[s]||[]).map(h=>'<span class="hd '+(h.t==='放假'?'off':'fest')+'">'+esc(h.n)+'</span>').join('')}
+/* 名額：額滿後改登記候補 */
+function isFull(e){return !!(e.signup&&e.signup.quota&&(COUNTS[e.id]||0)>=e.signup.quota)}
+
+/* ── 後台連線 ── */
+function post(o){return fetch(CFG.API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json())}
+async function load(){
+  try{
+    const r=await fetch(CFG.API,{cache:'no-store'}); const d=await r.json();
+    if(!d.ok) throw new Error('bad');
+    EVENTS=prep(d.events); COUNTS=d.counts||{}; SIGNUPS=d.signups||{}; if(d.holidays&&d.holidays.length)setHol(d.holidays); LIVE=true; UPDATED=d.updatedAt||'';
+    $('netNote').innerHTML='';
+    $('tbData').textContent='公會試算表（'+(UPDATED?UPDATED.slice(5).replace('-','/'):'即時')+' 更新）';
+  }catch(err){
+    LIVE=false;
+    $('netNote').innerHTML='<div class="note">目前連不上公會資料，以下為備份資料，報名與查詢暫停，請稍後重新整理。</div>';
+    $('tbData').textContent='備份資料';
+  }
+  render();
+}
+
+/* ── 每日早報 ── */
+function paper(){
+  const t=TODAY, d=dt(t);
+  const todayEv=EVENTS.filter(e=>e.date===t);
+  const week=EVENTS.filter(e=>e.date>t&&e.date<=addDays(t,7)&&!e.due);
+  const dead=EVENTS.filter(e=>(e.due&&e.date>=t&&e.date<=addDays(t,21))||(canSign(e)&&e.reg_end&&e.reg_end<=addDays(t,7)));
+  const hcEv=EVENTS.filter(e=>isHc(e)&&e.date>=addDays(t,-14)&&e.date<=addDays(t,60));
+  const li=e=>'<div class="item" style="border-left-color:var(--c-'+e.cat+')" onclick="openEv(\''+e.id+'\')"><span class="d num">'+md(e.date)+(e.time?' '+e.time:'')+'</span>'+tagHc(e)+'<span class="t">'+esc(e.title)+'</span>'+tagCity(e)+tagSign(e)+'</div>';
+  const deadLi=e=>{const dd=e.due?e.date:e.reg_end;return '<div class="item" style="border-left-color:var(--c-'+e.cat+')" onclick="openEv(\''+e.id+'\')"><span class="d num">'+md(dd)+'</span>'+tagHc(e)+'<span class="t">'+esc(e.due?e.title:'報名截止：'+e.title)+'</span>'+tagCity(e)+'</div>'};
+  const hli=s=>'<div class="item holi'+(isOff(s)?'':' fest')+'"><span class="d num">'+md(s)+'</span><span class="t">'+esc(holTxt(s))+'</span></div>';
+  const hols=(a,b)=>Object.keys(HOL).filter(s=>s>=a&&s<=b).sort();
+  const box=(cls,h,en,arr,f,emp,hs)=>'<div class="box '+cls+'"><h3>'+h+'<small>'+en+'</small></h3><div class="bd">'+(arr.length||(hs||[]).length?[...(hs||[]).map(s=>[s,hli(s)]),...arr.map(e=>[e.date+(e.time||'00:00')+'~',f(e)])].sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]).join(''):'<div class="empty">'+emp+'</div>')+'</div></div>';
+  $('paper').innerHTML='<span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>'+
+   '<div class="cols"><div class="stack">'+
+     box('today','今天','TODAY',todayEv,li,'今天沒有排定的活動',hols(t,t))+
+     box('','未來 7 天','NEXT 7 DAYS',week,li,'未來 7 天沒有活動',hols(addDays(t,1),addDays(t,7)))+
+     box('dead','快到期限','DEADLINE',dead,deadLi,'近期沒有到期事項')+
+   '</div><div class="stack">'+
+     box('hsinchu','新竹縣市要注意','HSINCHU',hcEv,li,'近期沒有新竹縣市的活動')+
+   '</div></div>'+
+   '<table class="stamp"><tr><td class="k">發行</td><td>新竹縣建築師公會・每日早報</td><td class="k">日期</td><td class="num">民國 '+(d.getFullYear()-1911)+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日（'+WK[d.getDay()]+'）</td>'+
+   '<td class="act" rowspan="2"><button class="btn solid" onclick="copyLine()">複製早報貼到 LINE</button></td></tr>'+
+   '<tr class="r2"><td class="k">編號</td><td class="num">第 '+(d.getFullYear()-1911)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+' 號</td><td class="k">圖號</td><td>A-1</td></tr></table>';
+}
+
+/* ── 月曆 ── */
+function cal(){
+  const evs=filtered(); const y=cur.y,m=cur.m;
+  const first=new Date(y,m-1,1), start=new Date(first); start.setDate(1-first.getDay());
+  let h='<div class="calhead"><button class="btn" onclick="mv(-1)">‹ 上個月</button><h3>民國 '+(y-1911)+' 年 '+m+' 月</h3><button class="btn" onclick="mv(1)">下個月 ›</button><button class="btn" onclick="cur={y:+TODAY.slice(0,4),m:+TODAY.slice(5,7)};render()">本月</button></div>';
+  const tw=(y===+TODAY.slice(0,4)&&m===+TODAY.slice(5,7))?dt(TODAY).getDay():-1;
+  h+='<table class="cal"><tr>'+[...WK].map((w,i)=>'<th class="'+(i===0||i===6?'we ':'')+(i===tw?'tw':'')+'"'+(i===tw?' title="今天星期'+w+'"':'')+'><span class="gb">'+w+'</span></th>').join('')+'</tr>';
+  const c=new Date(start);
+  for(let r=0;r<6;r++){h+='<tr>';for(let k=0;k<7;k++){const s=iso(c);const ins=c.getMonth()===m-1;
+    h+='<td class="'+(ins?'':'out ')+(ins&&isOff(s)?'hol ':'')+(s===TODAY?'today':'')+'"><div class="n">'+c.getDate()+'</div>'+(ins?holHtml(s):'')+
+      evs.filter(e=>e.date===s).map(e=>'<span class="ev'+(canSign(e)?' open':'')+'" style="background:var(--c-'+e.cat+')" title="'+esc(e.title+'（'+e.city+'）')+'" onclick="openEv(\''+e.id+'\')">'+(isHc(e)?'★':'')+(e.time?e.time+' ':'')+esc(e.title)+'</span>').join('')+'</td>';
+    c.setDate(c.getDate()+1);} h+='</tr>'; if(c.getMonth()!==m-1&&r>=3)break;}
+  return h+'</table>';
+}
+function mv(n){cur.m+=n;if(cur.m>12){cur.m=1;cur.y++}if(cur.m<1){cur.m=12;cur.y--}render()}
+
+/* ── 清單、年度 ── */
+function signCell(e){if(!e.signup)return '';if(canSign(e))return '<span class="tag sg" style="margin:0">可報名</span><br>已報名 '+n0(COUNTS[e.id])+' 人';if(e.signup.type==='internal')return '報名已結束';return '依主辦單位說明'}
+function list(){
+  const evs=filtered();
+  return '<table class="list"><tr><th style="width:120px">日期</th><th class="m-hide" style="width:100px">類別</th><th>活動</th><th class="m-hide" style="width:170px">地點／主辦</th><th class="m-hide" style="width:120px">報名</th></tr>'+
+   (evs.length?evs.map(e=>'<tr class="'+(e.date<TODAY?'past ':'')+(isHc(e)?'hcrow':'')+'" onclick="openEv(\''+e.id+'\')"><td class="num">'+roc(e.date)+'<br>'+(e.time||'')+'</td><td class="m-hide">'+tagCat(e.cat)+'</td><td><span class="m-show">'+tagCat(e.cat)+tagHc(e)+'</span> '+esc(e.title)+tagCity(e)+'<span class="m-show">'+tagSign(e)+'</span></td><td class="m-hide">'+esc(e.city)+'<br>'+esc(e.org)+'</td><td class="m-hide">'+signCell(e)+'</td></tr>').join(''):'<tr><td colspan="5">沒有符合條件的活動</td></tr>')+'</table>';
+}
+function year(){
+  const evs=filtered(); const y=cur.y; let h='<div class="yr">';
+  for(let m=1;m<=12;m++){const p=y+'-'+String(m).padStart(2,'0');const ms=evs.filter(e=>e.date.startsWith(p));
+    h+='<div class="m"><h4>'+m+' 月（'+ms.length+' 項）</h4>'+(ms.length?ms.map(e=>'<div class="item" style="border-left-color:var(--c-'+e.cat+')" onclick="openEv(\''+e.id+'\')"><span class="d">'+dt(e.date).getDate()+' 日</span>'+tagHc(e)+'<span class="t">'+esc(short(e.title))+'</span>'+tagCity(e)+'</div>').join(''):'<div class="empty">無</div>')+'</div>';}
+  return '<div class="calhead"><button class="btn" onclick="cur.y--;render()">‹ 前一年</button><h3>民國 '+(y-1911)+' 年</h3><button class="btn" onclick="cur.y++;render()">後一年 ›</button></div>'+h+'</div>';
+}
+
+/* ── 視窗 ── */
+function dlg(head,h){$('dlg').innerHTML='<div class="dh"><span>'+head+'</span><span>新竹縣建築師公會</span></div>'+h;$('mask').classList.add('on');$('dlg').scrollTop=0}
+function closeDlg(){$('mask').classList.remove('on')}
+function docLink(e){const x=docMap[e.doc];const url=e.doc_url||(x?UP+x.path:'');return url?'<a href="'+encodeURI(url)+'" target="_blank" rel="noopener">'+esc(e.doc)+'（公文 PDF）</a>':esc(e.doc)}
+function whenTxt(e){return '民國 '+roc(e.date)+'（'+WK[dt(e.date).getDay()]+'）'+(e.time?' '+e.time+(e.end_time?'～'+e.end_time:''):'')+(e.end_date?' 至 '+roc(e.end_date):'')}
+function openEv(id){
+  const e=evById(id); if(!e)return;
+  let sg='';
+  if(e.signup){
+    sg='<tr><th>報名</th><td>'+esc(e.signup.text)+(e.reg_end?'，'+roc(e.reg_end)+' 截止':'')+
+      (e.signup.type==='internal'?'<br>目前已報名 <b>'+n0(COUNTS[e.id])+'</b> 人'+(e.signup.quota?'（名額 '+n0(e.signup.quota)+' 人'+(isFull(e)?'，<b class="err" style="display:inline;margin:0">已額滿，可登記候補</b>':'')+'）':'')+(e.signup.guest?'<br>本活動開放非會員（事務所同仁、來賓）報名':'')+namesHtml(e.id):'')+'</td></tr>';
+  }
+  dlg('活動內容',tagCat(e.cat)+tagHc(e)+'<h3>'+esc(e.title)+'</h3><table>'+
+   '<tr><th>日期</th><td class="num">'+whenTxt(e)+'</td></tr>'+
+   (HOL[e.date]?'<tr><th>當天</th><td><b style="color:var(--'+(isOff(e.date)?'hc':'br')+')">'+esc(holTxt(e.date))+'</b></td></tr>':'')+
+   '<tr><th>地點</th><td>'+esc(e.city)+(e.place?'｜'+esc(e.place):'')+'</td></tr>'+
+   (e.org?'<tr><th>主辦</th><td>'+esc(e.org)+'</td></tr>':'')+
+   (e.note?'<tr><th>說明</th><td>'+esc(e.note)+'</td></tr>':'')+sg+
+   (e.doc?'<tr><th>來源公文</th><td>'+docLink(e)+'</td></tr>':'')+'</table><div class="acts">'+
+   (canSign(e)?(mySign(e.id)?'<button class="btn solid" onclick="openSign(\''+e.id+'\')">修改報名</button><button class="btn" onclick="cancelSign(\''+e.id+'\',\'ev\')">'+(mySign(e.id).w?'取消候補':'取消報名')+'</button>':'<button class="btn solid" onclick="openSign(\''+e.id+'\')">'+(isFull(e)?'登記候補':'我要報名')+'</button>')+(e.signup.guest?'<button class="btn" onclick="openGuest(\''+e.id+'\')">非會員報名</button>':''):(e.signup&&e.signup.type==='internal'?'<span class="err" style="margin:0">報名已結束</span>':''))+
+   (e.signup&&e.signup.url&&e.date>=TODAY?'<a class="btn solid" href="'+esc(e.signup.url)+'" target="_blank" rel="noopener">'+(e.signup.type==='form'?'開啟 Google 表單報名':'開啟報名網頁')+'</a>':'')+
+   '<a class="btn" href="'+gcal(e)+'" target="_blank" rel="noopener">加到 Google 行事曆</a><button class="btn" onclick="closeDlg()">關閉</button></div>');
+}
+
+/* ── 會員身分：第一次輸入名錄編號，這台裝置之後自動認得 ── */
+let AFTER=null, PEND=null;
+function getMe(){try{const m=JSON.parse(localStorage.getItem(ME_KEY));return m&&m.name&&m.no?m:null}catch(e){return null}}
+function setMe(m){localStorage.setItem(ME_KEY,JSON.stringify({name:m.name,no:m.no,office:m.office||''}))}
+function forgetMe(){localStorage.removeItem(ME_KEY);showMe();render()}
+function showMe(){
+  const me=getMe();
+  $('meBtn').innerHTML=me?esc(me.name)+' 建築師':'建築師登入';
+  $('welcome').innerHTML=(!me&&!sessionStorage.getItem('hcaa_skip'))?
+   '<div class="welcome"><div><b>建築師您好</b>：第一次使用請輸入公會名錄 3 碼編號，這台裝置之後就會自動認得您，報名不用再選名字。</div>'+
+   '<div class="wf"><input id="wNo" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例：070"><button class="btn solid" onclick="AFTER=null;whoami($(\'wNo\').value,\'wMsg\')">確認</button><button class="btn" onclick="sessionStorage.setItem(\'hcaa_skip\',1);showMe()">先看看</button></div><div id="wMsg" style="flex-basis:100%"></div></div>':'';
+}
+function openLogin(next){
+  AFTER=next||null;
+  dlg('建築師登入','<h3>請輸入您的公會名錄編號</h3><div class="row"><input id="lNo" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例：070"><div class="hint">公會網站「建築師名錄」上的 3 碼編號。輸入一次後，這台裝置就會記住您。</div></div><div id="lMsg"></div><div class="acts"><button class="btn solid" onclick="whoami($(\'lNo\').value,\'lMsg\')">確認</button><button class="btn" onclick="closeDlg()">關閉</button></div>');
+  setTimeout(()=>{const x=$('lNo');if(x)x.focus()},50);
+}
+function whoami(no,mid){
+  no=String(no||'').trim(); const msg=$(mid);
+  if(!/^\d{1,3}$/.test(no)){msg.innerHTML='<div class="err">請輸入 3 碼數字</div>';return}
+  if(!LIVE){msg.innerHTML='<div class="err">目前連不上公會資料，請稍後再試</div>';return}
+  msg.innerHTML='<div class="note">查詢中…</div>';
+  post({action:'whoami',no}).then(r=>{
+    if(!r.ok){msg.innerHTML='<div class="err">'+esc(r.error)+'</div>';return}
+    PEND=r.me;
+    dlg('建築師登入','<h3>您是 '+esc(PEND.name)+' 建築師嗎？</h3><table>'+(PEND.office?'<tr><th>事務所</th><td>'+esc(PEND.office)+'</td></tr>':'')+'<tr><th>名錄編號</th><td>'+esc(PEND.no)+'</td></tr></table>'+
+     '<div class="acts"><button class="btn solid" onclick="confirmMe()">是，就是我</button><button class="btn" onclick="openLogin(AFTER)">不是，重新輸入</button></div>');
+  }).catch(()=>{msg.innerHTML='<div class="err">網路連線失敗，請再試一次</div>'});
+}
+function confirmMe(){
+  setMe(PEND); showMe(); render();
+  if(AFTER){const f=AFTER;AFTER=null;f();return}
+  dlg('建築師登入','<h3>歡迎，'+esc(PEND.name)+' 建築師</h3><div class="ok">這台裝置已記住您，之後報名直接按「我要報名」即可。</div><div class="acts"><button class="btn solid" onclick="closeDlg()">開始使用</button></div>');
+}
+function needLive(head){if(LIVE)return true;dlg(head,'<div class="err">目前連不上公會資料，請稍後重新整理再試。</div><div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>');return false}
+function mySign(id){const me=getMe();return me?(SIGNUPS[id]||[]).find(x=>x.n===me.name&&!x.g):null}
+
+/* ── 報名 ── */
+function openSign(id){
+  if(!needLive('我要報名'))return;
+  const me=getMe(); if(!me){openLogin(()=>openSign(id));return}
+  const e=evById(id), mine=mySign(id);
+  dlg(mine?'修改報名':'我要報名','<h3>'+esc(e.title)+'</h3><table><tr><th>日期</th><td class="num">'+whenTxt(e)+'</td></tr><tr><th>地點</th><td>'+esc(e.city)+(e.place?'｜'+esc(e.place):'')+'</td></tr>'+
+   '<tr><th>報名人</th><td><b>'+esc(me.name)+'</b> 建築師'+(me.office?'（'+esc(me.office)+'）':'')+'　<a href="#" onclick="forgetMe();openLogin(()=>openSign(\''+id+'\'));return false">不是我？</a></td></tr></table>'+
+   (mine?'<div class="note">您已經'+(mine.w?'登記候補':'報名')+'，送出會更新同行人數與備註。</div>':(isFull(e)?'<div class="note">名額已滿，送出後登記為<b>候補</b>；有人取消時依登記順序遞補，可到「我的報名」查看。</div>':''))+
+   '<div class="row"><label>同行人數（不含本人）</label><input id="sX" type="number" min="0" max="20" value="'+(mine?mine.x:0)+'"></div>'+
+   (e.cat==='公會'?'<div class="row"><label>用餐</label><select id="sD"><option>葷</option><option>素</option><option>不用餐</option></select></div>':'')+
+   '<div class="row"><label>備註</label><textarea id="sR" rows="2" maxlength="200"></textarea></div><div id="sMsg"></div>'+
+   '<div class="acts"><button class="btn solid" id="sGo" onclick="doSign(\''+id+'\')">'+(mine?'送出修改':(isFull(e)?'登記候補':'送出報名'))+'</button><button class="btn" onclick="openEv(\''+id+'\')">返回</button></div>');
+}
+function doSign(id){
+  const me=getMe(), msg=$('sMsg');
+  const e=evById(id), extra=+$('sX').value||0, diet=$('sD')?$('sD').value:'', note=$('sR').value;
+  $('sGo').disabled=true; msg.innerHTML='<div class="note">送出中…</div>';
+  post({action:'signup',ev:id,name:me.name,no:me.no,extra,diet,note,wait:true}).then(async r=>{
+    if(!r.ok){msg.innerHTML='<div class="err">'+esc(r.error)+'</div>';$('sGo').disabled=false;return}
+    await load();
+    const w=r.status==='候補';
+    dlg(w?'登記候補':'報名完成','<h3>'+(r.updated?'已更新您的報名':(w?'已登記候補':'報名完成'))+'</h3><div class="ok">'+esc(me.name)+' 建築師'+(w?'已登記「'+esc(e.title)+'」的候補，有人取消時依序遞補。':'已報名「'+esc(e.title)+'」。')+'</div><table>'+
+      '<tr><th>日期</th><td class="num">'+whenTxt(e)+'</td></tr><tr><th>地點</th><td>'+esc(e.city)+(e.place?'｜'+esc(e.place):'')+'</td></tr>'+
+      '<tr><th>同行</th><td>'+n0(extra)+' 人'+(diet?'｜用餐：'+esc(diet):'')+'</td></tr><tr><th>報名名單</th><td>'+namesHtml(id)+'</td></tr></table>'+
+      '<div class="acts"><a class="btn solid" href="'+gcal(e)+'" target="_blank" rel="noopener">加到 Google 行事曆</a><button class="btn" onclick="openMine()">看我的報名</button><button class="btn" onclick="closeDlg()">關閉</button></div>');
+  }).catch(()=>{msg.innerHTML='<div class="err">網路連線失敗，請再試一次</div>';$('sGo').disabled=false});
+}
+
+/* ── 非會員報名（事務所同仁、來賓；活動有開放才有按鈕） ── */
+function openGuest(id){
+  if(!needLive('非會員報名'))return;
+  const e=evById(id);
+  dlg('非會員報名','<h3>'+esc(e.title)+'</h3><table><tr><th>日期</th><td class="num">'+whenTxt(e)+'</td></tr><tr><th>地點</th><td>'+esc(e.city)+(e.place?'｜'+esc(e.place):'')+'</td></tr></table>'+
+   (isFull(e)?'<div class="note">名額已滿，送出後登記為<b>候補</b>。</div>':'')+
+   '<div class="row"><label>姓名</label><input id="gN" maxlength="20" autocomplete="name"></div>'+
+   '<div class="row"><label>單位（事務所、公司）</label><input id="gO" maxlength="40"></div>'+
+   '<div class="row"><label>聯絡電話</label><input id="gP" inputmode="tel" maxlength="12" placeholder="例：0912345678"><div class="hint">只有公會幹部看得到，用來聯絡；網頁上只會顯示姓名。</div></div>'+
+   '<div class="row"><label>同行人數（不含本人）</label><input id="gX" type="number" min="0" max="20" value="0"></div>'+
+   (e.cat==='公會'?'<div class="row"><label>用餐</label><select id="gD"><option>葷</option><option>素</option><option>不用餐</option></select></div>':'')+
+   '<div class="row"><label>備註</label><textarea id="gR" rows="2" maxlength="200"></textarea></div><div id="gMsg"></div>'+
+   '<div class="acts"><button class="btn solid" id="gGo" onclick="doGuest(\''+id+'\')">'+(isFull(e)?'登記候補':'送出報名')+'</button><button class="btn" onclick="openEv(\''+id+'\')">返回</button></div><div class="hint">非會員報名後如需取消，請洽公會。</div>');
+}
+function doGuest(id){
+  const e=evById(id), msg=$('gMsg'), name=$('gN').value.trim();
+  $('gGo').disabled=true; msg.innerHTML='<div class="note">送出中…</div>';
+  post({action:'guest',ev:id,name,org:$('gO').value,phone:$('gP').value,extra:+$('gX').value||0,diet:$('gD')?$('gD').value:'',note:$('gR').value,wait:true}).then(async r=>{
+    if(!r.ok){msg.innerHTML='<div class="err">'+esc(r.error)+'</div>';$('gGo').disabled=false;return}
+    await load();
+    const w=r.status==='候補';
+    dlg('非會員報名','<h3>'+(w?'已登記候補':'報名完成')+'</h3><div class="ok">'+esc(name)+(w?' 已登記候補，有人取消時依序遞補。':' 已報名「'+esc(e.title)+'」。')+'</div><table><tr><th>日期</th><td class="num">'+whenTxt(e)+'</td></tr><tr><th>報名名單</th><td>'+namesHtml(id)+'</td></tr></table>'+
+     '<div class="acts"><a class="btn solid" href="'+gcal(e)+'" target="_blank" rel="noopener">加到 Google 行事曆</a><button class="btn" onclick="closeDlg()">關閉</button></div>');
+  }).catch(()=>{msg.innerHTML='<div class="err">網路連線失敗，請再試一次</div>';$('gGo').disabled=false});
+}
+
+/* ── 我的報名（電腦、手機都向雲端查詢） ── */
+function openMine(){
+  if(!needLive('我的報名'))return;
+  if(!getMe()){openLogin(()=>queryMine());return}
+  queryMine();
+}
+function queryMine(){
+  const me=getMe();
+  dlg('我的報名','<div class="note">查詢中…</div>');
+  post({action:'mine',name:me.name,no:me.no}).then(r=>{
+    if(!r.ok){forgetMe();dlg('我的報名','<div class="err">'+esc(r.error)+'</div><div class="acts"><button class="btn solid" onclick="openLogin(()=>queryMine())">重新登入</button><button class="btn" onclick="closeDlg()">關閉</button></div>');return}
+    dlg('我的報名','<h3>'+esc(r.me.name)+' 建築師'+(r.me.office?'<span style="font-size:15px;font-weight:500">（'+esc(r.me.office)+'）</span>':'')+'</h3>'+
+     '<table class="mine"><tr><th>日期</th><th>活動</th><th>同行／用餐</th><th></th></tr>'+
+     (r.list.length?r.list.map(x=>{const e=evById(x.ev);return '<tr><td class="num">'+(x.date?roc(x.date)+(x.time?'<br>'+x.time:''):'')+'</td><td>'+(e?'<a href="#" onclick="openEv(\''+esc(x.ev)+'\');return false">'+esc(x.title)+'</a>':esc(x.title))+(x.city?tagCity(x):'')+(x.wait?'<span class="tag" style="background:#FFF2CC;border:1px dashed var(--line)">候補中</span>':'')+(x.note?'<br>備註：'+esc(x.note):'')+'</td><td>'+n0(x.extra)+' 人'+(x.diet?'<br>'+esc(x.diet):'')+'</td><td>'+(e?'<a class="btn" href="'+gcal(e)+'" target="_blank" rel="noopener">Google 行事曆</a> ':'')+(x.date>=TODAY?'<button class="btn" onclick="cancelSign(\''+esc(x.ev)+'\',\'mine\')">取消</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="4">目前沒有報名</td></tr>')+
+     '</table><div class="hint">要改同行人數或備註，到活動上按「修改報名」。</div>'+
+     '<div class="acts"><button class="btn" onclick="forgetMe();closeDlg()">我不是 '+esc(r.me.name)+'（登出這台裝置）</button><button class="btn" onclick="closeDlg()">關閉</button></div>');
+  }).catch(()=>dlg('我的報名','<div class="err">網路連線失敗，請再試一次</div><div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>'));
+}
+function cancelSign(id,from){
+  const me=getMe(), e=evById(id); if(!me)return;
+  if(!confirm('確定取消「'+(e?e.title:id)+'」的'+((mySign(id)||{}).w?'候補':'報名')+'？'))return;
+  post({action:'cancel',ev:id,name:me.name,no:me.no}).then(async r=>{
+    if(!r.ok){alert(r.error);return}
+    await load();
+    if(from==='mine')queryMine(); else openEv(id);
+  });
+}
+function namesHtml(id){
+  const L=SIGNUPS[id]||[], me=getMe();
+  const A=L.filter(x=>!x.w), W=L.filter(x=>x.w);
+  const nm=x=>'<span class="nm'+(x.w?' w':'')+(me&&me.name===x.n&&!x.g?' me':'')+'">'+esc(x.n)+(x.g?'（來賓）':'')+(x.x?'＋'+x.x:'')+'</span>';
+  return (A.length?'<div class="names">'+A.map(nm).join('')+'</div>':'')+(W.length?'<div class="names"><span style="align-self:center">候補：</span>'+W.map(nm).join('')+'</div>':'');
+}
+
+/* ── 加到 Google 行事曆 ── */
+function gcal(e){
+  const d=e.date.replace(/-/g,''), d2=(e.end_date||e.date).replace(/-/g,'');
+  const t=(e.time||'').replace(':',''), t2=(e.end_time||'').replace(':','');
+  const dates=t?d+'T'+t+'00/'+d2+'T'+(t2||String(Math.min(23,+t.slice(0,2)+2)).padStart(2,'0')+t.slice(2))+'00':d+'/'+addDays(e.end_date||e.date,1).replace(/-/g,'');
+  const det=[e.org?'主辦：'+e.org:'',e.note||'','新竹縣建築師公會行事曆：'+location.href.split(/[?#]/)[0]].filter(Boolean).join('\n');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title)+'&dates='+dates+'&ctz=Asia/Taipei&location='+encodeURIComponent((e.city||'')+' '+(e.place||''))+'&details='+encodeURIComponent(det);
+}
+
+/* ── 複製早報 ── */
+function copyLine(){
+  const t=TODAY,d=dt(t);
+  const todayEv=EVENTS.filter(e=>e.date===t), week=EVENTS.filter(e=>e.date>t&&e.date<=addDays(t,7)&&!e.due);
+  const dead=EVENTS.filter(e=>e.due&&e.date>=t&&e.date<=addDays(t,21));
+  const hcEv=EVENTS.filter(e=>isHc(e)&&e.date>=t&&e.date<=addDays(t,60));
+  const ln=e=>'・'+md(e.date)+(e.time?' '+e.time:'')+' '+e.title+'（'+e.city+'）'+(canSign(e)?'【可報名】':'');
+  let s='【新竹縣建築師公會 每日早報】'+(d.getFullYear()-1911)+'/'+(d.getMonth()+1)+'/'+d.getDate()+'（'+WK[d.getDay()]+'）\n\n';
+  const hl=(a,b)=>Object.keys(HOL).filter(x=>x>=a&&x<=b).sort().map(x=>'・'+md(x)+' '+holTxt(x));
+  const h0=hl(t,t), h7=hl(addDays(t,1),addDays(t,7));
+  s+='■ 今天\n'+(h0.length?h0.join('\n')+'\n':'')+(todayEv.length?todayEv.map(ln).join('\n'):'・今天沒有排定的活動')+'\n\n';
+  const w7=[...Object.keys(HOL).filter(x=>x>addDays(t,0)&&x<=addDays(t,7)).map(x=>[x,'・'+md(x)+' '+holTxt(x)]),...week.map(e=>[e.date+(e.time||'00:00')+'~',ln(e)])].sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]);
+  s+='■ 未來 7 天\n'+(w7.length?w7.join('\n'):'・無')+'\n\n';
+  if(dead.length) s+='■ 快到期限\n'+dead.map(ln).join('\n')+'\n\n';
+  if(hcEv.length) s+='■ 新竹縣市要注意\n'+hcEv.map(ln).join('\n')+'\n\n';
+  s+='行事曆與報名：'+location.href.split('?')[0];
+  const done=()=>dlg('複製早報','<h3>早報已複製</h3><div class="ok">已複製到剪貼簿，打開公會 LINE 群組貼上即可。</div><pre class="line">'+esc(s)+'</pre><div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>');
+  if(navigator.clipboard) navigator.clipboard.writeText(s).then(done,()=>done()); else done();
+}
+function openSub(){dlg('訂閱通知','<h3>訂閱每日早報通知</h3><table><tr><th>Android</th><td>按「開啟通知」，每天早上手機會跳出當天的公會早報。</td></tr><tr><th>iPhone</th><td>先在 Safari 按「分享」→「加入主畫面」，再從桌面圖示打開本頁，按「開啟通知」。</td></tr></table><div class="note">通知功能準備中，開放後會在 LINE 群組公告。</div><div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>')}
+function openAdmin(){dlg('幹部專區','<h3>幹部專區</h3><table><tr><th>做什麼</th><td>新增、修改活動；看報名名單；改公告</td></tr><tr><th>怎麼進</th><td>用自己的 Google 帳號開啟公會行事曆試算表（需先由管理員加入共用）。試算表上方選單「公會行事曆」可以用表單新增活動。</td></tr><tr><th>LINE 裡</th><td>LINE 內建瀏覽器不能登入 Google，請改用手機瀏覽器或電腦開啟。</td></tr></table><div class="acts"><a class="btn solid" href="'+CFG.SHEET+'?openExternalBrowser=1" target="_blank" rel="noopener">開啟公會行事曆試算表</a><button class="btn" onclick="closeDlg()">關閉</button></div>')}
+
+/* ── 人次：同一台裝置 30 分鐘內只算一次；本機檔案測試不計 ── */
+function hit(){
+  const k='hcaa_hit', now=Date.now(), last=+localStorage.getItem(k)||0;
+  const inc=location.protocol.startsWith('http')&&!qs.get('d')&&now-last>1800000;
+  if(inc) localStorage.setItem(k,now);
+  post({action:'hit',inc}).then(r=>{if(r.ok)$('cnt').innerHTML='累計 <b>'+n0(r.total)+'</b> 人次・今日 <b>'+n0(r.today)+'</b> 人次'}).catch(()=>{});
+}
+
+/* ── 畫面 ── */
+function render(){
+  paper();
+  $('view').innerHTML=view==='cal'?cal():view==='list'?list():year();
+}
+(function init(){
+  const d=dt(TODAY);
+  $('tbDate').textContent='民國 '+(d.getFullYear()-1911)+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日（'+WK[d.getDay()]+'）';
+  $('heroDate').textContent=String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
+  $('heroSub').textContent='民國 '+(d.getFullYear()-1911)+' 年｜星期'+WK[d.getDay()];
+  $('legend').innerHTML=Object.keys(CATS).map(c=>'<span><i class="sw" style="background:var(--c-'+c+')"></i>'+CATS[c]+'</span>').join('')+'<span><span class="tag hc">新竹縣</span><span class="tag hc">新竹市</span>月曆上加★</span><span>✎ 可在本網頁報名</span><span><i class="sw todaysw"></i>今天</span><span><i class="sw holsw"></i>國定假日（放假）</span>';
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');view=b.dataset.v;render()});
+  ['fHc','fOut','fSign'].forEach(id=>$(id).onchange=render);
+  showMe(); setHol(HSNAP); EVENTS=prep(SNAP); render();   // 先顯示備份資料，雲端讀到後立刻換成最新
+  load(); hit();
+})();
+</script>
+</body>
+</html>

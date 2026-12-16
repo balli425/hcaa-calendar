@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html><head><base target="_top">
+<style>
+  body{font:15px "Noto Sans HK","Microsoft JhengHei",sans-serif;color:#222;margin:0;padding:4px 6px}
+  table{border-collapse:collapse;width:100%;margin-top:8px}
+  th,td{border:1px solid #444;padding:4px 7px;text-align:left;vertical-align:top}
+  th{background:#F3EADF;font-weight:600;white-space:nowrap}
+  select,textarea{font:inherit;width:100%;box-sizing:border-box;padding:4px;border:1px solid #777;border-radius:4px}
+  .acts{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  button{font:inherit;padding:7px 16px;border-radius:6px;border:1px solid #774717;background:#fff;color:#774717;cursor:pointer}
+  button.solid{background:#774717;color:#fff}
+  #msg{margin-top:8px;font-weight:600}
+  .err{color:#A94343}.ok{color:#3F6B33}
+  .sum{margin-top:8px;font-weight:600}
+  tr.w td{background:#FFF2CC}
+</style></head>
+<body>
+<select id="ev"><option>讀取中…</option></select>
+<div id="out"></div>
+<div class="acts">
+  <button class="solid" onclick="copyTxt()">複製名單（貼到 LINE）</button>
+  <button onclick="toSheet()">寫到「報名名單」分頁（列印用）</button>
+  <button onclick="google.script.host.close()">關閉</button>
+</div>
+<div id="msg"></div>
+<textarea id="txt" rows="6" style="margin-top:8px"></textarea>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function err(e){$('msg').className='err';$('msg').textContent=e.message}
+google.script.run.withSuccessHandler(L=>{
+  if(!L.length){$('ev').innerHTML='<option value="">目前沒有本網頁報名的活動</option>';return}
+  const up=L.filter(x=>!x.past), past=L.filter(x=>x.past);
+  $('ev').innerHTML=up.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.label)+'</option>').join('')+(past.length?'<optgroup label="已結束">'+past.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.label)+'</option>').join('')+'</optgroup>':'');
+  show();
+}).withFailureHandler(err).名單活動清單();
+$('ev').onchange=show;
+function show(){
+  $('out').innerHTML='讀取中…';$('msg').textContent='';
+  google.script.run.withSuccessHandler(d=>{
+    const meal=d.cat==='公會';
+    $('out').innerHTML='<div class="sum">已報名 '+d.st.本人+' 位，含同行共 '+d.total+' 人'+(d.quota?'（名額 '+d.quota+' 人）':'')+(d.wait.length?'，候補 '+d.wait.length+' 位':'')+
+      (meal?'<br>用餐：葷 '+d.st.葷+'、素 '+d.st.素+'、不用餐 '+d.st.不用餐+(d.st.未填?'、未填 '+d.st.未填:''):'')+'</div>'+
+      '<table><tr><th>序</th><th>姓名</th><th>事務所／單位</th><th>身分</th><th>同行</th>'+(meal?'<th>用餐</th>':'')+'<th>備註</th></tr>'+
+      (d.rows.length||d.wait.length?d.rows.map((o,i)=>row(i+1,o,meal,'')).join('')+d.wait.map(o=>row('候補',o,meal,'w')).join(''):'<tr><td colspan="7">還沒有人報名</td></tr>')+'</table>';
+    $('txt').value=d.text;
+  }).withFailureHandler(err).名單資料($('ev').value);
+}
+function row(n,o,meal,c){return '<tr class="'+c+'"><td>'+n+'</td><td>'+esc(o.name)+'</td><td>'+esc(o.office)+'</td><td>'+esc(o.kind)+(o.phone?'<br>'+esc(o.phone):'')+'</td><td>'+o.extra+'</td>'+(meal?'<td>'+esc(o.diet)+'</td>':'')+'<td>'+esc(o.note)+'</td></tr>'}
+function copyTxt(){$('txt').select();document.execCommand('copy');$('msg').className='ok';$('msg').textContent='已複製，可以貼到 LINE。'}
+function toSheet(){google.script.run.withSuccessHandler(s=>{$('msg').className='ok';$('msg').textContent=s}).withFailureHandler(err).名單寫入分頁($('ev').value)}
+</script>
+</body></html>
