@@ -352,7 +352,7 @@ function onOpen() {
     .addItem('開啟行事曆網頁', '開啟行事曆網頁')
     .addSeparator()
     .addItem('授權每日早報通知（第一次使用）', '授權推播')
-    .addItem('啟用每天早上 8 點早報', '啟用每日早報')
+    .addItem('啟用上班日早上 8 點早報', '啟用每日早報')
     .addItem('停用每天早報', '停用每日早報')
     .addToUi();
 }
@@ -874,10 +874,11 @@ function 啟用每日早報() {
   if (now < 早報時刻) 安排今天早報();
   const 名單 = 早報名單_(), 幹部 = 早報對象 === '幹部' ? 啟用幹部_() : null;
   const 已訂 = {}; 名單.forEach(x => 已訂[x.no] = (已訂[x.no] || 0) + 1);
-  let msg = '已啟用：每天早上 8 點自動發「公會每日早報」通知。\n\n發送對象：' + (早報對象 === '幹部' ? '幹部（試用期）' : '全體訂閱會員') + '，目前 ' + 名單.length + ' 支裝置。';
+  let msg = '已啟用：上班日（星期一到五，國定假日不發）早上 8 點自動發「公會每日早報」通知。\n\n發送對象：' + (早報對象 === '幹部' ? '幹部（試用期）' : '全體訂閱會員') + '，目前 ' + 名單.length + ' 支裝置。';
   if (幹部) msg += '\n' + 幹部.map(x => x.name + '：' + (已訂[x.no] ? '已訂閱 ' + 已訂[x.no] + ' 支裝置' : '尚未訂閱（請在手機網頁登入後按「訂閱每日早報通知」）')).join('\n');
-  msg += '\n\n第一次發送：' + (now < 早報時刻 ? '今天' : '明天') + ' ' + 早報時刻 + '。';
-  記錄_('推播訂閱', '啟用每天早報（' + 早報時刻 + '，對象：' + 早報對象 + '）');
+  const 首發 = 下個早報日_(now < 早報時刻 ? t : Utilities.formatDate(new Date(Date.now() + 86400000), 時區, 'yyyy-MM-dd'));
+  msg += '\n\n第一次發送：' + 首發.slice(5).replace('-', '/') + ' ' + 早報時刻 + '。';
+  記錄_('推播訂閱', '啟用上班日早報（' + 早報時刻 + '，週一到五、國定假日不發，對象：' + 早報對象 + '）');
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
   return msg;
 }
@@ -892,9 +893,30 @@ function 清除早報排程_() {
 /** 每天 7 點多執行：排今天 8:00 整的發送（觸發器呼叫，名稱不可加底線） */
 function 安排今天早報() {
   ScriptApp.getProjectTriggers().forEach(g => { if (g.getHandlerFunction() === '每日早報推播') ScriptApp.deleteTrigger(g); });
+  const 休 = 不發早報原因_(今天_());
+  if (休) { 記錄_('推播訂閱', '每日早報 ' + 今天_().slice(5).replace('-', '/') + '：' + 休 + '，不發', '自動排程'); return; }
   const at = new Date(今天_() + 'T' + 早報時刻 + ':00+08:00');
   if (at.getTime() - Date.now() < 60 * 1000) return 每日早報推播();   // 已經過 8 點（或剩不到 1 分鐘）就直接發
   ScriptApp.newTrigger('每日早報推播').timeBased().at(at).create();
+}
+/** 早報只在上班日發：星期六、日不發；「假日節慶」分頁類型為「放假」的日子不發（依人事行政總處辦公日曆表）。回傳不發的原因，上班日回傳空字串 */
+function 不發早報原因_(t) {
+  const w = new Date(t + 'T12:00:00+08:00').getUTCDay();
+  if (w === 0) return '星期日';
+  if (w === 6) return '星期六';
+  const hs = 試算表_().getSheetByName('假日節慶');
+  if (!hs || hs.getLastRow() < 2) return '';
+  const r = hs.getRange(2, 1, hs.getLastRow() - 1, 3).getValues().find(r => 日期_(r[0]) === t && 字_(r[2]) === '放假');
+  return r ? 字_(r[1]) + '放假' : '';
+}
+/** 從 t 起算（含當天）下一個發早報的日子 */
+function 下個早報日_(t) {
+  let d = new Date(t + 'T12:00:00+08:00');
+  for (let i = 0; i < 30; i++, d = new Date(d.getTime() + 86400000)) {
+    const s = Utilities.formatDate(d, 時區, 'yyyy-MM-dd');
+    if (!不發早報原因_(s)) return s;
+  }
+  return t;
 }
 function 啟用幹部_() {
   const sh = 試算表_().getSheetByName('幹部');
@@ -915,6 +937,7 @@ function 每日早報推播() {
   try {
     const t = 今天_(), P = PropertiesService.getScriptProperties();
     if (P.getProperty('早報已發') === t) return '今天已發過';
+    if (不發早報原因_(t)) return '今天' + 不發早報原因_(t) + '，不發';
     P.setProperty('早報已發', t);
     const m = 早報通知內容_(t), sh = 訂閱表_(), 名單 = 早報名單_();
     let 成功 = 0, 失敗 = 0;
