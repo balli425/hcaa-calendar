@@ -14,7 +14,7 @@ const 快取秒數 = 300;
 const 網頁網址 = 'https://balli425.github.io/hcaa-calendar/'; // 上線網址（第 5 階段開放）
 
 const 欄 = ['編號', '狀態', '類別', '開始日', '開始時間', '結束時間', '結束日', '標題', '縣市', '新竹標示', '地點', '主辦', '說明',
-  '期限事項', '報名方式', '報名說明', '報名連結', '報名截止', '名額', '公文文號', '公文連結', '資料來源', '更新者', '更新時間', '非會員報名'];
+  '期限事項', '報名方式', '報名說明', '報名連結', '報名截止', '名額', '公文文號', '公文連結', '資料來源', '更新者', '更新時間', '非會員報名', '可取消報名', '可修改報名'];
 /** 報名分頁欄位（第 13 欄電話只有來賓才填，不公開） */
 const 報名欄 = ['活動編號', '會員編號', '報名序號', '姓名', '事務所', '同行人數', '葷素', '備註', '狀態', '報名時間', '更新時間', '活動標題', '電話'];
 const 報名方式代碼 = { '本網頁': 'internal', '外部': 'external', 'Google 表單': 'form' };
@@ -86,6 +86,9 @@ function 讀資料_() {
       const url = 字_(g(r, '報名連結')); if (/^https:\/\//.test(url)) ev.signup.url = url;
       const q = parseInt(g(r, '名額'), 10); if (q > 0) ev.signup.quota = q;
       if (type === 'internal' && 字_(g(r, '非會員報名')) === '是') ev.signup.guest = true;
+      // 報名後會員能不能自己取消、修改：由建立活動的幹部決定（空白＝可以）
+      if (type === 'internal' && 字_(g(r, '可取消報名')) === '否') ev.signup.nocancel = true;
+      if (type === 'internal' && 字_(g(r, '可修改報名')) === '否') ev.signup.nomodify = true;
     }
     const regEnd = 日期_(g(r, '報名截止')); if (regEnd) ev.reg_end = regEnd;
     const doc = 字_(g(r, '公文文號')); if (doc) ev.doc = doc;
@@ -225,6 +228,7 @@ function 寫報名_(ev, who, o) {
     let st;
     if (我的列 >= 0) {
       st = 字_(v[我的列][8]);
+      if (who.self && ev.signup && ev.signup.nomodify) return { ok: false, error: '這個活動報名後不能自行修改，要更改請洽公會幹部' };
       if (st === '報名' && full) return { ok: false, error: '名額不足，無法增加同行人數（目前剩 ' + Math.max(0, 剩 - 1) + ' 位可同行）' };
       if (st === '候補' && !full) st = '報名';
       sh.getRange(我的列 + 2, 6, 1, 4).setValues([[extra, diet, note, st]]);
@@ -246,7 +250,7 @@ function 會員身分_(m) { return { no: m.no, name: m.name, office: m.office, m
 
 function 報名_(b) {
   const m = 驗證會員_(b.name, b.no);
-  return 寫報名_(可報名活動_(b.ev), 會員身分_(m), b);
+  return 寫報名_(可報名活動_(b.ev), Object.assign(會員身分_(m), { self: true }), b);
 }
 
 /** 非會員（事務所同仁、來賓）報名：活動要勾「非會員報名」；填姓名、單位、手機；網頁上不能自己取消，由幹部處理 */
@@ -259,7 +263,7 @@ function 來賓報名_(b) {
   const c = CacheService.getScriptCache(), n = Number(c.get('guest_n') || 0);
   if (n >= 60) throw new Error('目前報名人數太多，請 10 分鐘後再試，或洽公會');
   c.put('guest_n', String(n + 1), 600);
-  return 寫報名_(ev, { no: '來賓', name, office: org, phone, match: r => 字_(r[1]) === '來賓' && 字_(r[3]) === name && 字_(r[12]).replace(/\D/g, '') === phone }, b);
+  return 寫報名_(ev, { self: true, no: '來賓', name, office: org, phone, match: r => 字_(r[1]) === '來賓' && 字_(r[3]) === name && 字_(r[12]).replace(/\D/g, '') === phone }, b);
 }
 
 /** 有人取消後，候補依登記順序遞補（名額夠才補）；回傳遞補的姓名 */
@@ -292,6 +296,9 @@ function 取消報名_(b) {
     const v = sh.getRange(2, 1, last - 1, 9).getValues();
     const i = v.findIndex(r => 字_(r[0]) === 字_(b.ev) && 編號_(r[1]) === m.no && 字_(r[8]) !== '取消');
     if (i < 0) throw new Error('找不到報名紀錄');
+    // 幹部設定「不可取消報名」：已報名的不能自己取消（候補可以取消，不影響名額）
+    const ev = 讀資料_().events.find(x => x.id === 字_(b.ev));
+    if (字_(v[i][8]) === '報名' && ev && ev.signup && ev.signup.nocancel) throw new Error('這個活動報名後不能自行取消，要取消請洽公會幹部');
     sh.getRange(i + 2, 9).setValue('取消');
     sh.getRange(i + 2, 11).setValue(new Date());
     const 補 = 遞補_(字_(b.ev));
@@ -372,6 +379,9 @@ function 存活動_(f, who) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = 試算表_().getSheetByName('活動');
+    // 新欄位（可取消報名、可修改報名）若試算表還沒有，補在最後面
+    const 有頭 = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(字_);
+    欄.filter(k => 有頭.indexOf(k) < 0).forEach(k => { const c = sh.getLastColumn() + 1; if (sh.getMaxColumns() < c) sh.insertColumnAfter(sh.getMaxColumns()); sh.getRange(1, c).setValue(k).setFontWeight('bold'); });
     const 頭 = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(字_);
     let row = -1, 舊 = null;
     if (字_(f.id) && sh.getLastRow() > 1) {
@@ -390,6 +400,9 @@ function 存活動_(f, who) {
       '名額': parseInt(f.quota, 10) > 0 ? parseInt(f.quota, 10) : '', '公文文號': 字_(f.doc), '公文連結': 字_(f.doc_url),
       '更新者': who || '', '更新時間': new Date(), '非會員報名': f.guest ? '是' : ''
     };
+    // 沒給這兩項（舊版網頁、試算表表單）就保留原值；新增時空白＝可以
+    if (typeof f.can_cancel === 'boolean') 值['可取消報名'] = f.can_cancel ? '是' : '否';
+    if (typeof f.can_modify === 'boolean') 值['可修改報名'] = f.can_modify ? '是' : '否';
     if (row < 0) 值['資料來源'] = f.source || '幹部新增';
     const out = 頭.map((k, j) => k in 值 ? 值[k] : (舊 ? 舊[j] : ''));
     if (row > 0) sh.getRange(row, 1, 1, out.length).setValues([out]);
@@ -670,7 +683,7 @@ function 幹部活動清單_() {
       end_date: 日期_(g(r, '結束日')), title: 字_(g(r, '標題')), city: 字_(g(r, '縣市')), region: 字_(g(r, '新竹標示')), place: 字_(g(r, '地點')),
       org: 字_(g(r, '主辦')), note: 字_(g(r, '說明')), due: 字_(g(r, '期限事項')) === '是', signup: 字_(g(r, '報名方式')) || '無',
       signup_text: 字_(g(r, '報名說明')), signup_url: 字_(g(r, '報名連結')), reg_end: 日期_(g(r, '報名截止')), quota: parseInt(g(r, '名額'), 10) || '',
-      guest: 字_(g(r, '非會員報名')) === '是', doc: 字_(g(r, '公文文號')), doc_url: 字_(g(r, '公文連結')), count: 數[id] || 0 });
+      guest: 字_(g(r, '非會員報名')) === '是', can_cancel: 字_(g(r, '可取消報名')) !== '否', can_modify: 字_(g(r, '可修改報名')) !== '否', doc: 字_(g(r, '公文文號')), doc_url: 字_(g(r, '公文連結')), count: 數[id] || 0 });
   });
   return out.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }

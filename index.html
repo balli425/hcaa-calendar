@@ -294,7 +294,7 @@ footer a{color:#F3EADF}
       <tr><td class="k">地址</td><td>新竹縣竹北市縣政五街 32 巷 8 號 8 樓之 2</td></tr>
       <tr><td class="k">電話</td><td class="num">(03)656-7878</td></tr>
       <tr><td class="k">瀏覽人次</td><td class="num" id="cnt">累計 <b>—</b> 人次・今日 <b>—</b> 人次</td></tr>
-      <tr><td class="k">版次</td><td class="num">V3.4（民國 115 年 12 月 16 日 發布）</td></tr>
+      <tr><td class="k">版次</td><td class="num">V3.5（民國 115 年 12 月 17 日 發布）</td></tr>
       <tr><td class="k">製作</td><td>築匠建築師事務所 姜智勻建築師 製作</td></tr>
     </table>
     <svg width="190" height="40" viewBox="0 0 190 40" aria-label="比例尺"><g fill="none" stroke="#F3EADF" stroke-width="1.2"><rect x="5" y="12" width="180" height="8"/></g><rect x="5" y="12" width="30" height="8" fill="#F3EADF"/><rect x="65" y="12" width="30" height="8" fill="#F3EADF"/><rect x="125" y="12" width="60" height="8" fill="#C19655"/><g fill="#F3EADF" font-size="10" font-family="sans-serif" text-anchor="middle"><text x="5" y="34">0</text><text x="35" y="34">1</text><text x="65" y="34">2</text><text x="125" y="34">4</text><text x="186" y="34" text-anchor="end">6M</text></g></svg>
@@ -335,6 +335,10 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function tagHc(e){return (e.region==='新竹縣'||e.region==='新竹市')?'<span class="tag hc">'+esc(e.region)+'</span>':''}
 function tagCity(e){return e.city?'<span class="tag city">'+esc(e.city)+'</span>':''}
 function tagCat(c){return '<span class="tag" style="background:var(--b-'+c+');color:var(--c-'+c+');border:1px solid var(--c-'+c+')">'+CATS[c]+'</span>'}
+/* 報名後能不能自己取消、修改（幹部建立活動時決定；候補一律可以取消） */
+function canCancel(e,w){return !!w||!(e&&e.signup&&e.signup.nocancel)}
+function lockWord(e){const a=[];if(e.signup.nocancel)a.push('取消');if(e.signup.nomodify)a.push('修改');return '不能自行'+a.join('、')}
+function lockTxt(e){return e.signup.nocancel||e.signup.nomodify?'<br><b>報名後'+lockWord(e)+'</b>，要更改請洽公會幹部':''}
 function canSign(e){return !!(e.signup&&e.signup.type==='internal'&&e.date>=TODAY&&(!e.reg_end||e.reg_end>=TODAY))}
 function tagSign(e){return canSign(e)?'<span class="tag sg">可報名</span>':''}
 function short(s){return s.length>58?s.slice(0,58)+'…':s}
@@ -438,7 +442,7 @@ function openEv(id){
   let sg='';
   if(e.signup){
     sg='<tr><th>報名</th><td>'+esc(e.signup.text)+(e.reg_end?'，'+roc(e.reg_end)+' 截止':'')+
-      (e.signup.type==='internal'?'<br>目前已報名 <b>'+n0(COUNTS[e.id])+'</b> 人'+(e.signup.quota?'（名額 '+n0(e.signup.quota)+' 人'+(isFull(e)?'，<b class="err" style="display:inline;margin:0">已額滿，可登記候補</b>':'')+'）':'')+(e.signup.guest?'<br>本活動開放非會員（事務所同仁、來賓）報名':'')+namesHtml(e.id):'')+'</td></tr>';
+      (e.signup.type==='internal'?'<br>目前已報名 <b>'+n0(COUNTS[e.id])+'</b> 人'+(e.signup.quota?'（名額 '+n0(e.signup.quota)+' 人'+(isFull(e)?'，<b class="err" style="display:inline;margin:0">已額滿，可登記候補</b>':'')+'）':'')+(e.signup.guest?'<br>本活動開放非會員（事務所同仁、來賓）報名':'')+lockTxt(e)+namesHtml(e.id):'')+'</td></tr>';
   }
   dlg('活動內容',tagCat(e.cat)+tagHc(e)+'<h3>'+esc(e.title)+'</h3><table>'+
    '<tr><th>日期</th><td class="num">'+whenTxt(e)+'</td></tr>'+
@@ -447,7 +451,7 @@ function openEv(id){
    (e.org?'<tr><th>主辦</th><td>'+esc(e.org)+'</td></tr>':'')+
    (e.note?'<tr><th>說明</th><td>'+esc(e.note)+'</td></tr>':'')+sg+
    (e.doc?'<tr><th>來源公文</th><td>'+docLink(e)+'</td></tr>':'')+'</table><div class="acts">'+
-   (canSign(e)?(mySign(e.id)?'<button class="btn solid" onclick="openSign(\''+e.id+'\')">修改報名</button><button class="btn" onclick="cancelSign(\''+e.id+'\',\'ev\')">'+(mySign(e.id).w?'取消候補':'取消報名')+'</button>':'<button class="btn solid" onclick="openSign(\''+e.id+'\')">'+(isFull(e)?'登記候補':'我要報名')+'</button>')+(e.signup.guest?'<button class="btn" onclick="openGuest(\''+e.id+'\')">非會員報名</button>':''):(e.signup&&e.signup.type==='internal'?'<span class="err" style="margin:0">報名已結束</span>':''))+
+   (canSign(e)?(mySign(e.id)?(e.signup.nomodify?'':'<button class="btn solid" onclick="openSign(\''+e.id+'\')">修改報名</button>')+(canCancel(e,mySign(e.id).w)?'<button class="btn" onclick="cancelSign(\''+e.id+'\',\'ev\')">'+(mySign(e.id).w?'取消候補':'取消報名')+'</button>':''):'<button class="btn solid" onclick="openSign(\''+e.id+'\')">'+(isFull(e)?'登記候補':'我要報名')+'</button>')+(e.signup.guest?'<button class="btn" onclick="openGuest(\''+e.id+'\')">非會員報名</button>':''):(e.signup&&e.signup.type==='internal'?'<span class="err" style="margin:0">報名已結束</span>':''))+
    (e.signup&&e.signup.url&&e.date>=TODAY?'<a class="btn solid" href="'+esc(e.signup.url)+'" target="_blank" rel="noopener">'+(e.signup.type==='form'?'開啟 Google 表單報名':'開啟報名網頁')+'</a>':'')+
    '<a class="btn" href="'+gcal(e)+'" target="_blank" rel="noopener">加到 Google 行事曆</a><button class="btn" onclick="closeDlg()">關閉</button></div>'+
    (getStaff()?'<div class="acts" style="border-top:1.2px dashed var(--line);padding-top:10px"><span style="align-self:center;font-weight:700">幹部：</span><button class="btn" onclick="eventForm(\''+e.id+'\')">編輯活動</button>'+(e.signup&&e.signup.type==='internal'?'<button class="btn" onclick="staffRoster(\''+e.id+'\')">報名名單</button><button class="btn" onclick="staffProxy(\''+e.id+'\')">代為報名</button>':'')+'</div>':''));
@@ -505,6 +509,7 @@ function openSign(id){
   dlg(mine?'修改報名':'我要報名','<h3>'+esc(e.title)+'</h3><table><tr><th>日期</th><td class="num">'+whenTxt(e)+'</td></tr><tr><th>地點</th><td>'+esc(e.city)+(e.place?'｜'+esc(e.place):'')+'</td></tr>'+
    '<tr><th>報名人</th><td><b>'+esc(me.name)+'</b> 建築師'+(me.office?'（'+esc(me.office)+'）':'')+'　<a href="#" onclick="forgetMe();openLogin(()=>openSign(\''+id+'\'));return false">不是我？</a></td></tr></table>'+
    (mine?'<div class="note">您已經'+(mine.w?'登記候補':'報名')+'，送出會更新同行人數與備註。</div>':(isFull(e)?'<div class="note">名額已滿，送出後登記為<b>候補</b>；有人取消時依登記順序遞補，可到「我的報名」查看。</div>':''))+
+   (!mine&&(e.signup.nocancel||e.signup.nomodify)?'<div class="note"><b>請注意：</b>這個活動報名後'+lockWord(e)+'，要更改請洽公會幹部。</div>':'')+
    '<div class="row"><label>同行人數（不含本人）</label><input id="sX" type="number" min="0" max="20" value="'+(mine?mine.x:0)+'"></div>'+
    (e.cat==='公會'?'<div class="row"><label>用餐</label><select id="sD"><option>葷</option><option>素</option><option>不用餐</option></select></div>':'')+
    '<div class="row"><label>備註</label><textarea id="sR" rows="2" maxlength="200"></textarea></div><div id="sMsg"></div>'+
@@ -564,7 +569,7 @@ function queryMine(){
     if(!r.ok){forgetMe();dlg('我的報名','<div class="err">'+esc(r.error)+'</div><div class="acts"><button class="btn solid" onclick="openLogin(()=>queryMine())">重新登入</button><button class="btn" onclick="closeDlg()">關閉</button></div>');return}
     dlg('我的報名','<h3>'+esc(r.me.name)+' 建築師'+(r.me.office?'<span style="font-size:15px;font-weight:500">（'+esc(r.me.office)+'）</span>':'')+'</h3>'+
      '<table class="mine"><tr><th>日期</th><th>活動</th><th>同行／用餐</th><th></th></tr>'+
-     (r.list.length?r.list.map(x=>{const e=evById(x.ev);return '<tr><td class="num">'+(x.date?roc(x.date)+(x.time?'<br>'+x.time:''):'')+'</td><td>'+(e?'<a href="#" onclick="openEv(\''+esc(x.ev)+'\');return false">'+esc(x.title)+'</a>':esc(x.title))+(x.city?tagCity(x):'')+(x.wait?'<span class="tag" style="background:#FFF2CC;border:1px dashed var(--line)">候補中</span>':'')+(x.note?'<br>備註：'+esc(x.note):'')+'</td><td>'+n0(x.extra)+' 人'+(x.diet?'<br>'+esc(x.diet):'')+'</td><td>'+(e?'<a class="btn" href="'+gcal(e)+'" target="_blank" rel="noopener">Google 行事曆</a> ':'')+(x.date>=TODAY?'<button class="btn" onclick="cancelSign(\''+esc(x.ev)+'\',\'mine\')">取消</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="4">目前沒有報名</td></tr>')+
+     (r.list.length?r.list.map(x=>{const e=evById(x.ev);return '<tr><td class="num">'+(x.date?roc(x.date)+(x.time?'<br>'+x.time:''):'')+'</td><td>'+(e?'<a href="#" onclick="openEv(\''+esc(x.ev)+'\');return false">'+esc(x.title)+'</a>':esc(x.title))+(x.city?tagCity(x):'')+(x.wait?'<span class="tag" style="background:#FFF2CC;border:1px dashed var(--line)">候補中</span>':'')+(x.note?'<br>備註：'+esc(x.note):'')+'</td><td>'+n0(x.extra)+' 人'+(x.diet?'<br>'+esc(x.diet):'')+'</td><td>'+(e?'<a class="btn" href="'+gcal(e)+'" target="_blank" rel="noopener">Google 行事曆</a> ':'')+(x.date>=TODAY?(canCancel(e,x.wait)?'<button class="btn" onclick="cancelSign(\''+esc(x.ev)+'\',\'mine\')">取消</button>':'<span style="font-size:14px">不能自行取消，請洽幹部</span>'):'')+'</td></tr>'}).join(''):'<tr><td colspan="4">目前沒有報名</td></tr>')+
      '</table><div class="hint">要改同行人數或備註，到活動上按「修改報名」。</div>'+
      '<div class="acts"><button class="btn" onclick="forgetMe();closeDlg()">我不是 '+esc(r.me.name)+'（登出這台裝置）</button><button class="btn" onclick="closeDlg()">關閉</button></div>');
   }).catch(()=>dlg('我的報名','<div class="err">網路連線失敗，請再試一次</div><div class="acts"><button class="btn" onclick="closeDlg()">關閉</button></div>'));
@@ -760,6 +765,7 @@ function eventForm(id,kind){
      <div id="sgBox">
      ${R('名額',two('<input id="fQuota" type="number" min="0" placeholder="不限可空白" value="'+esc(v.quota||'')+'">','<input id="fRegEnd" type="date" title="報名截止日" value="'+esc(v.reg_end||'')+'">'),'左：名額（額滿自動改候補）；右：報名截止日')}
      <div class="row" id="gstRow"><label><input type="checkbox" id="fGuest" style="width:auto"${v.guest?' checked':''}> 開放非會員（事務所同仁、來賓）報名</label></div>
+     <div class="row" id="ccRow"><label><input type="checkbox" id="fCanCancel" style="width:auto"${v.can_cancel===false?'':' checked'}> 會員報名後可以自己「取消報名」</label><label><input type="checkbox" id="fCanModify" style="width:auto"${v.can_modify===false?'':' checked'}> 會員報名後可以自己「修改報名」</label><div class="hint">沒勾的，網頁上就不出現那個按鈕；會員要取消或修改，請洽幹部在「報名名單」處理</div></div>
      ${R('報名說明','<input id="fSText" value="'+esc(v.signup_text||'')+'" placeholder="例：請於 1/10 前報名，費用當天繳交">')}
      <div id="urlRow">${R('報名網址','<input id="fSUrl" value="'+esc(v.signup_url||'')+'" placeholder="https://…">')}</div>
      </div>
@@ -773,11 +779,11 @@ function eventForm(id,kind){
   };
   if(id&&!SEV.find(x=>x.id===id)){dlg('幹部專區','<div class="note">讀取中…</div>');loadSEV().then(go).catch(()=>staffLogin())}else go();
 }
-function sgRows(){const v=$('fSignup').value;$('sgBox').style.display=v==='無'?'none':'block';$('urlRow').style.display=(v==='Google 表單'||v==='外部')?'block':'none';$('gstRow').style.display=v==='本網頁'?'block':'none'}
+function sgRows(){const v=$('fSignup').value;$('sgBox').style.display=v==='無'?'none':'block';$('urlRow').style.display=(v==='Google 表單'||v==='外部')?'block':'none';$('gstRow').style.display=v==='本網頁'?'block':'none';$('ccRow').style.display=v==='本網頁'?'block':'none'}
 function saveEv(id){
   const f={id,cat:$('fCat').value,title:$('fTitle').value.trim(),date:$('fDate').value,end_date:$('fEndDate').value,time:$('fTime').value,end_time:$('fEndTime').value,
     city:$('fCity').value.trim(),region:$('fRegion').value,place:$('fPlace').value,org:$('fOrg').value,note:$('fNote').value,signup:$('fSignup').value,
-    quota:$('fQuota').value,reg_end:$('fRegEnd').value,guest:$('fGuest').checked,signup_text:$('fSText').value,signup_url:$('fSUrl').value,
+    quota:$('fQuota').value,reg_end:$('fRegEnd').value,guest:$('fGuest').checked,can_cancel:$('fCanCancel').checked,can_modify:$('fCanModify').checked,signup_text:$('fSText').value,signup_url:$('fSUrl').value,
     due:$('fDue').checked,doc:$('fDoc').value,doc_url:$('fDocUrl').value,status:$('fStatus').value};
   if(!f.title||!f.date){$('fMsg').innerHTML=errBox('請填標題和日期');return}
   if(f.status==='取消'&&!confirm('確定把「'+f.title+'」改成取消？網頁上將不再顯示。'))return;

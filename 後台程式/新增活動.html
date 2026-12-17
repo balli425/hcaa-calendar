@@ -37,6 +37,7 @@
   <tr><th>報名說明</th><td><input id="signup_text" placeholder="例：報名表傳真至新竹市建築師公會"></td></tr>
   <tr><th>報名連結</th><td><input id="signup_url" placeholder="https://…（Google 表單或外部報名網址）"></td></tr>
   <tr><th>非會員報名</th><td><label><input type="checkbox" id="guest"> 開放非會員（事務所同仁、來賓）在網頁報名（報名方式選「本網頁」才有作用）</label></td></tr>
+  <tr><th>報名後</th><td><label><input type="checkbox" id="can_cancel" checked> 會員可以自己「取消報名」</label><br><label><input type="checkbox" id="can_modify" checked> 會員可以自己「修改報名」</label><div class="hint">報名方式選「本網頁」才有作用；沒勾的，要取消或修改請會員洽幹部處理</div></td></tr>
   <tr><th>報名截止／名額</th><td class="row2"><input id="reg_end" type="date"><input id="quota" type="number" min="0" placeholder="名額"></td></tr>
   <tr><th>公文文號</th><td><input id="doc" placeholder="例：1151207-1428"></td></tr>
   <tr><th>公文連結</th><td><input id="doc_url" placeholder="https://hccarch.org.tw/…pdf"></td></tr>
@@ -50,7 +51,7 @@ $('city').onchange=()=>{$('city2').style.display=$('city').value==='__'?'block':
 function go(){
   const f={};['cat','title','date','end_date','time','end_time','region','place','org','note','signup','signup_text','signup_url','reg_end','quota','doc','doc_url'].forEach(k=>f[k]=$(k).value);
   f.city=$('city').value==='__'?$('city2').value:$('city').value;
-  f.due=$('due').checked;f.guest=$('guest').checked;f.draft=$('draft').checked;
+  f.due=$('due').checked;f.guest=$('guest').checked;f.can_cancel=$('can_cancel').checked;f.can_modify=$('can_modify').checked;f.draft=$('draft').checked;
   $('go').disabled=true;$('msg').className='';$('msg').textContent='新增中…';
   google.script.run.withSuccessHandler(id=>{
     $('msg').className='ok';$('msg').textContent='已新增（編號 '+id+'）。網頁重新整理就會看到。可以繼續新增下一筆。';
