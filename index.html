@@ -270,10 +270,7 @@ footer a{color:#F3EADF}
 
 <main class="wrap">
   <div id="netNote"></div>
-  <div class="sec"><span class="bub"><b>01</b><i>A-1</i></span><h2>公會每日早報</h2><span class="ln"></span><span class="sn">DAILY BRIEF</span></div>
-  <section class="sheet" id="paper"></section>
-
-  <div class="sec"><span class="bub"><b>02</b><i>A-2</i></span><h2>行事曆</h2><span class="ln"></span><span class="sn">CALENDAR</span></div>
+  <div class="sec"><span class="bub"><b>01</b><i>A-1</i></span><h2>行事曆</h2><span class="ln"></span><span class="sn">CALENDAR</span></div>
   <div class="tabs" id="tabs">
     <button data-v="cal" class="on">月曆</button>
     <button data-v="list">活動清單</button>
@@ -286,6 +283,9 @@ footer a{color:#F3EADF}
     <label><input type="checkbox" id="fSign"> 只看可報名</label>
   </div>
   <div id="view"></div>
+
+  <div class="sec"><span class="bub"><b>02</b><i>A-2</i></span><h2>公會每日早報</h2><span class="ln"></span><span class="sn">DAILY BRIEF</span></div>
+  <section class="sheet" id="paper"></section>
 </main>
 
 <footer>
@@ -294,7 +294,7 @@ footer a{color:#F3EADF}
       <tr><td class="k">地址</td><td>新竹縣竹北市縣政五街 32 巷 8 號 8 樓之 2</td></tr>
       <tr><td class="k">電話</td><td class="num">(03)656-7878</td></tr>
       <tr><td class="k">瀏覽人次</td><td class="num" id="cnt">累計 <b>—</b> 人次・今日 <b>—</b> 人次</td></tr>
-      <tr><td class="k">版次</td><td class="num">V3.7（民國 115 年 12 月 23 日 發布）</td></tr>
+      <tr><td class="k">版次</td><td class="num">V3.8（民國 115 年 12 月 23 日 發布）</td></tr>
       <tr><td class="k">製作</td><td>築匠建築師事務所 姜智勻建築師 製作</td></tr>
     </table>
     <svg width="190" height="40" viewBox="0 0 190 40" aria-label="比例尺"><g fill="none" stroke="#F3EADF" stroke-width="1.2"><rect x="5" y="12" width="180" height="8"/></g><rect x="5" y="12" width="30" height="8" fill="#F3EADF"/><rect x="65" y="12" width="30" height="8" fill="#F3EADF"/><rect x="125" y="12" width="60" height="8" fill="#C19655"/><g fill="#F3EADF" font-size="10" font-family="sans-serif" text-anchor="middle"><text x="5" y="34">0</text><text x="35" y="34">1</text><text x="65" y="34">2</text><text x="125" y="34">4</text><text x="186" y="34" text-anchor="end">6M</text></g></svg>
@@ -399,7 +399,7 @@ function paper(){
    '</div></div>'+
    '<table class="stamp"><tr><td class="k">發行</td><td>新竹縣建築師公會・每日早報</td><td class="k">日期</td><td class="num">民國 '+(d.getFullYear()-1911)+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日（'+WK[d.getDay()]+'）</td>'+
    '<td class="act" rowspan="2"><button class="btn solid" onclick="copyLine()">複製早報貼到 LINE</button></td></tr>'+
-   '<tr class="r2"><td class="k">編號</td><td class="num">第 '+(d.getFullYear()-1911)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+' 號</td><td class="k">圖號</td><td>A-1</td></tr></table>';
+   '<tr class="r2"><td class="k">編號</td><td class="num">第 '+(d.getFullYear()-1911)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+' 號</td><td class="k">圖號</td><td>A-2</td></tr></table>';
 }
 
 /* ── 月曆 ── */
