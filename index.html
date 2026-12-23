@@ -294,7 +294,7 @@ footer a{color:#F3EADF}
       <tr><td class="k">地址</td><td>新竹縣竹北市縣政五街 32 巷 8 號 8 樓之 2</td></tr>
       <tr><td class="k">電話</td><td class="num">(03)656-7878</td></tr>
       <tr><td class="k">瀏覽人次</td><td class="num" id="cnt">累計 <b>—</b> 人次・今日 <b>—</b> 人次</td></tr>
-      <tr><td class="k">版次</td><td class="num">V3.6（民國 115 年 12 月 17 日 發布）</td></tr>
+      <tr><td class="k">版次</td><td class="num">V3.7（民國 115 年 12 月 23 日 發布）</td></tr>
       <tr><td class="k">製作</td><td>築匠建築師事務所 姜智勻建築師 製作</td></tr>
     </table>
     <svg width="190" height="40" viewBox="0 0 190 40" aria-label="比例尺"><g fill="none" stroke="#F3EADF" stroke-width="1.2"><rect x="5" y="12" width="180" height="8"/></g><rect x="5" y="12" width="30" height="8" fill="#F3EADF"/><rect x="65" y="12" width="30" height="8" fill="#F3EADF"/><rect x="125" y="12" width="60" height="8" fill="#C19655"/><g fill="#F3EADF" font-size="10" font-family="sans-serif" text-anchor="middle"><text x="5" y="34">0</text><text x="35" y="34">1</text><text x="65" y="34">2</text><text x="125" y="34">4</text><text x="186" y="34" text-anchor="end">6M</text></g></svg>
@@ -383,7 +383,7 @@ function paper(){
   const todayEv=EVENTS.filter(e=>e.date===t);
   const week=EVENTS.filter(e=>e.date>t&&e.date<=addDays(t,7)&&!e.due);
   const dead=EVENTS.filter(e=>(e.due&&e.date>=t&&e.date<=addDays(t,21))||(canSign(e)&&e.reg_end&&e.reg_end<=addDays(t,7)));
-  const hcEv=EVENTS.filter(e=>isHc(e)&&e.date>=addDays(t,-14)&&e.date<=addDays(t,60));
+  const hcEv=EVENTS.filter(e=>isHc(e)&&e.date>=t&&e.date<=addDays(t,60));
   const li=e=>'<div class="item" style="border-left-color:var(--c-'+e.cat+')" onclick="openEv(\''+e.id+'\')"><span class="d num">'+md(e.date)+(e.time?' '+e.time:'')+'</span>'+tagHc(e)+'<span class="t">'+esc(e.title)+'</span>'+tagCity(e)+tagSign(e)+'</div>';
   const deadLi=e=>{const dd=e.due?e.date:e.reg_end;return '<div class="item" style="border-left-color:var(--c-'+e.cat+')" onclick="openEv(\''+e.id+'\')"><span class="d num">'+md(dd)+'</span>'+tagHc(e)+'<span class="t">'+esc(e.due?e.title:'報名截止：'+e.title)+'</span>'+tagCity(e)+'</div>'};
   const hli=s=>'<div class="item holi'+(isOff(s)?'':' fest')+'"><span class="d num">'+md(s)+'</span><span class="t">'+esc(holTxt(s))+'</span></div>';
