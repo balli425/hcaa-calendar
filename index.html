@@ -651,12 +651,12 @@ function cancelSign(id,from){
     if(from==='mine')queryMine(); else openEv(id);
   });
 }
-/* 葷素：讓會員核對自己的報名；一筆裡有葷有素時分開寫人數 */
-function mealTag(x){return !x.d?'':'<span class="ml'+(x.d==='素'||x.v?' v':'')+'">'+(x.v?'葷'+(1+x.x-x.v)+' 素'+x.v:esc(x.d))+'</span>'}
+/* 用餐：只標素食（幾位）與不用餐，葷食不標；讓會員核對自己的報名 */
+function vegN(x){return x.d==='素'?1+x.x:(x.v||0)}
+function mealTag(x){const v=vegN(x);return v?'<span class="ml v">素'+(x.x?v:'')+'</span>':x.d==='不用餐'?'<span class="ml">不用餐</span>':''}
 function mealSum(A){
-  const s={葷:0,素:0,不用餐:0}; let any=0;
-  A.forEach(x=>{if(s[x.d]==null)return;any=1;const v=x.d==='葷'?(x.v||0):0;s[x.d]+=1+x.x-v;s.素+=v});
-  return any?'<div class="mlsum">用餐：葷 '+s.葷+' 人、素 '+s.素+' 人'+(s.不用餐?'、不用餐 '+s.不用餐+' 人':'')+'</div>':'';
+  const v=A.reduce((s,x)=>s+vegN(x),0), n=A.reduce((s,x)=>s+(x.d==='不用餐'?1+x.x:0),0);
+  return v||n?'<div class="mlsum">'+[v?'素食 '+v+' 人':'',n?'不用餐 '+n+' 人':''].filter(Boolean).join('、')+'</div>':'';
 }
 function namesHtml(id){
   const L=SIGNUPS[id]||[], me=getMe();
