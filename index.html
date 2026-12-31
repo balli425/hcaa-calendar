@@ -373,6 +373,9 @@ function filtered(){
   const hc=$('fHc').checked, out=$('fOut').checked, sg=$('fSign').checked;
   return EVENTS.filter(e=>(!hc||isHc(e))&&(out||e.region!=='外縣市')&&(!sg||canSign(e))).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
 }
+/* 已結束的活動只在「年度總覽」看得到；跨日活動到最後一天為止 */
+function isPast(e){return (e.end_date||e.date)<TODAY}
+function upcoming(){return filtered().filter(e=>!isPast(e))}
 function $(id){return document.getElementById(id)}
 /* ── 國定假日與節慶 ── */
 function setHol(a){HOL={};a.forEach(h=>(HOL[h.d]=HOL[h.d]||[]).push(h));Object.values(HOL).forEach(L=>L.sort((x,y)=>(x.t==='放假'?0:1)-(y.t==='放假'?0:1)))}
@@ -462,7 +465,7 @@ function dutyUI(){
 }
 
 function cal(){
-  const evs=filtered(); const y=cur.y,m=cur.m;
+  const evs=upcoming(); const y=cur.y,m=cur.m;
   const first=new Date(y,m-1,1), start=new Date(first); start.setDate(1-first.getDay());
   let h='<div class="calhead"><button class="btn" onclick="mv(-1)">‹ 上個月</button><h3>民國 '+(y-1911)+' 年 '+m+' 月</h3><button class="btn" onclick="mv(1)">下個月 ›</button><button class="btn" onclick="cur={y:+TODAY.slice(0,4),m:+TODAY.slice(5,7)};render()">本月</button></div>';
   const tw=(y===+TODAY.slice(0,4)&&m===+TODAY.slice(5,7))?dt(TODAY).getDay():-1;
@@ -479,9 +482,9 @@ function mv(n){cur.m+=n;if(cur.m>12){cur.m=1;cur.y++}if(cur.m<1){cur.m=12;cur.y-
 /* ── 清單、年度 ── */
 function signCell(e){if(!e.signup)return '';if(canSign(e))return '<span class="tag sg" style="margin:0">可報名</span><br>已報名 '+n0(COUNTS[e.id])+' 人';if(e.signup.type==='internal')return '報名已結束';return '依主辦單位說明'}
 function list(){
-  const evs=filtered();
+  const evs=upcoming();
   return '<table class="list"><tr><th style="width:120px">日期</th><th class="m-hide" style="width:100px">類別</th><th>活動</th><th class="m-hide" style="width:170px">地點／主辦</th><th class="m-hide" style="width:120px">報名</th></tr>'+
-   (evs.length?evs.map(e=>'<tr class="'+(e.date<TODAY?'past ':'')+(isHc(e)?'hcrow':'')+'" onclick="openEv(\''+e.id+'\')"><td class="num">'+roc(e.date)+'<br>'+(e.time||'')+'</td><td class="m-hide">'+tagCat(e.cat)+'</td><td><span class="m-show">'+tagCat(e.cat)+tagHc(e)+'</span> '+esc(e.title)+tagCity(e)+'<span class="m-show">'+tagSign(e)+'</span></td><td class="m-hide">'+esc(e.city)+'<br>'+esc(e.org)+'</td><td class="m-hide">'+signCell(e)+'</td></tr>').join(''):'<tr><td colspan="5">沒有符合條件的活動</td></tr>')+'</table>';
+   (evs.length?evs.map(e=>'<tr class="'+(isHc(e)?'hcrow':'')+'" onclick="openEv(\''+e.id+'\')"><td class="num">'+roc(e.date)+'<br>'+(e.time||'')+'</td><td class="m-hide">'+tagCat(e.cat)+'</td><td><span class="m-show">'+tagCat(e.cat)+tagHc(e)+'</span> '+esc(e.title)+tagCity(e)+'<span class="m-show">'+tagSign(e)+'</span></td><td class="m-hide">'+esc(e.city)+'<br>'+esc(e.org)+'</td><td class="m-hide">'+signCell(e)+'</td></tr>').join(''):'<tr><td colspan="5">沒有符合條件的活動</td></tr>')+'</table>';
 }
 function year(){
   const evs=filtered(); const y=cur.y; let h='<div class="yr">';
