@@ -520,12 +520,15 @@ function openEv(id){
 
 /* ── 會員身分：第一次輸入名錄編號，這台裝置之後自動認得 ── */
 let AFTER=null, PEND=null;
+/* 稱呼：9 開頭的編號是公會會務人員，其他是建築師 */
+const TITLES={'999':'秘書'};
+function ttl(m){const n=String(m&&m.no||'');return TITLES[n]||(/^9\d\d$/.test(n)?'會務人員':'建築師')}
 function getMe(){try{const m=JSON.parse(localStorage.getItem(ME_KEY));return m&&m.name&&m.no?m:null}catch(e){return null}}
 function setMe(m){localStorage.setItem(ME_KEY,JSON.stringify({name:m.name,no:m.no,office:m.office||''}))}
 function forgetMe(){localStorage.removeItem(ME_KEY);showMe();render()}
 function showMe(){
   const me=getMe();
-  $('meBtn').innerHTML=me?esc(me.name)+' 建築師':'建築師登入';
+  $('meBtn').innerHTML=me?esc(me.name)+' '+ttl(me):'建築師登入';
   const sf=getStaff(); $('staffBtn').innerHTML=sf?'幹部專區（'+esc(sf.name)+'）':'幹部專區'; $('staffBtn').classList.toggle('solid',!!sf);
   const noApp=appDone()||localStorage.getItem('hcaa_noapp');
   $('welcome').innerHTML=(!me&&!sessionStorage.getItem('hcaa_skip'))?
@@ -548,14 +551,14 @@ function whoami(no,mid){
   post({action:'whoami',no}).then(r=>{
     if(!r.ok){msg.innerHTML='<div class="err">'+esc(r.error)+'</div>';return}
     PEND=r.me;
-    dlg('建築師登入','<h3>您是 '+esc(PEND.name)+' 建築師嗎？</h3><table>'+(PEND.office?'<tr><th>事務所</th><td>'+esc(PEND.office)+'</td></tr>':'')+'<tr><th>名錄編號</th><td>'+esc(PEND.no)+'</td></tr></table>'+
+    dlg('建築師登入','<h3>您是 '+esc(PEND.name)+' '+ttl(PEND)+'嗎？</h3><table>'+(PEND.office?'<tr><th>事務所</th><td>'+esc(PEND.office)+'</td></tr>':'')+'<tr><th>名錄編號</th><td>'+esc(PEND.no)+'</td></tr></table>'+
      '<div class="acts"><button class="btn solid" onclick="confirmMe()">是，就是我</button><button class="btn" onclick="openLogin(AFTER)">不是，重新輸入</button></div>');
   }).catch(()=>{msg.innerHTML='<div class="err">網路連線失敗，請再試一次</div>'});
 }
 function confirmMe(){
   setMe(PEND); showMe(); render(); linkSub();
   if(AFTER){const f=AFTER;AFTER=null;f();return}
-  dlg('建築師登入','<h3>歡迎，'+esc(PEND.name)+' 建築師</h3><div class="ok">這台裝置已記住您，之後報名直接按「我要報名」即可。</div>'+
+  dlg('建築師登入','<h3>歡迎，'+esc(PEND.name)+' '+ttl(PEND)+'</h3><div class="ok">這台裝置已記住您，之後報名直接按「我要報名」即可。</div>'+
    (appDone()&&!isApp()?'':isApp()?'<h3>每日早報通知</h3><p>上班日（星期一到五，國定假日不發）早上 8 點，手機會跳出當天的公會早報，點通知就會打開這個 App。</p><div class="acts"><button class="btn solid" onclick="openSub()">開啟每日早報通知</button><button class="btn" onclick="closeDlg()">開始使用</button></div>'
     :'<h3>把行事曆安裝成 App</h3><p>裝好後手機桌面會有「公會行事曆」圖示，點一下就打開，不用再找 LINE 連結；每日早報通知點下去，也會直接開這個 App。</p><div class="acts"><button class="btn solid" onclick="installApp()">安裝成 App</button><button class="btn" onclick="closeDlg()">先不用，開始使用</button></div>'));
 }
@@ -568,7 +571,7 @@ function openSign(id){
   const me=getMe(); if(!me){openLogin(()=>openSign(id));return}
   const e=evById(id), mine=mySign(id);
   dlg(mine?'修改報名':'我要報名','<h3>'+esc(e.title)+'</h3><table><tr><th>日期</th><td class="num">'+whenTxt(e)+'</td></tr><tr><th>地點</th><td>'+esc(e.city)+(e.place?'｜'+esc(e.place):'')+'</td></tr>'+
-   '<tr><th>報名人</th><td><b>'+esc(me.name)+'</b> 建築師'+(me.office?'（'+esc(me.office)+'）':'')+'　<a href="#" onclick="forgetMe();openLogin(()=>openSign(\''+id+'\'));return false">不是我？</a></td></tr></table>'+
+   '<tr><th>報名人</th><td><b>'+esc(me.name)+'</b> '+ttl(me)+(me.office?'（'+esc(me.office)+'）':'')+'　<a href="#" onclick="forgetMe();openLogin(()=>openSign(\''+id+'\'));return false">不是我？</a></td></tr></table>'+
    (mine?'<div class="note">您已經'+(mine.w?'登記候補':'報名')+'，送出會更新同行人數與備註。</div>':(isFull(e)?'<div class="note">名額已滿，送出後登記為<b>候補</b>；有人取消時依登記順序遞補，可到「我的報名」查看。</div>':''))+
    (!mine&&(e.signup.nocancel||e.signup.nomodify)?'<div class="note"><b>請注意：</b>這個活動報名後'+lockWord(e)+'，要更改請洽公會幹部。</div>':'')+
    '<div class="row"><label>同行人數（不含本人）</label><input id="sX" type="number" min="0" max="20" value="'+(mine?mine.x:0)+'"></div>'+
@@ -584,7 +587,7 @@ function doSign(id){
     if(!r.ok){msg.innerHTML='<div class="err">'+esc(r.error)+'</div>';$('sGo').disabled=false;return}
     await load();
     const w=r.status==='候補';
-    dlg(w?'登記候補':'報名完成','<h3>'+(r.updated?'已更新您的報名':(w?'已登記候補':'報名完成'))+'</h3><div class="ok">'+esc(me.name)+' 建築師'+(w?'已登記「'+esc(e.title)+'」的候補，有人取消時依序遞補。':'已報名「'+esc(e.title)+'」。')+'</div><table>'+
+    dlg(w?'登記候補':'報名完成','<h3>'+(r.updated?'已更新您的報名':(w?'已登記候補':'報名完成'))+'</h3><div class="ok">'+esc(me.name)+' '+ttl(me)+(w?'已登記「'+esc(e.title)+'」的候補，有人取消時依序遞補。':'已報名「'+esc(e.title)+'」。')+'</div><table>'+
       '<tr><th>日期</th><td class="num">'+whenTxt(e)+'</td></tr><tr><th>地點</th><td>'+esc(e.city)+(e.place?'｜'+esc(e.place):'')+'</td></tr>'+
       '<tr><th>同行</th><td>'+n0(extra)+' 人'+(diet?'｜用餐：'+esc(diet):'')+'</td></tr><tr><th>報名名單</th><td>'+namesHtml(id)+'</td></tr></table>'+
       '<div class="acts"><a class="btn solid" href="'+gcal(e)+'" target="_blank" rel="noopener">加到 Google 行事曆</a><button class="btn" onclick="openMine()">看我的報名</button><button class="btn" onclick="closeDlg()">關閉</button></div>');
@@ -629,7 +632,7 @@ function queryMine(){
   post({action:'mine',name:me.name,no:me.no}).then(r=>{
     if(!r.ok){forgetMe();dlg('我的報名','<div class="err">'+esc(r.error)+'</div><div class="acts"><button class="btn solid" onclick="openLogin(()=>queryMine())">重新登入</button><button class="btn" onclick="closeDlg()">關閉</button></div>');return}
     const ls=r.list.filter(x=>{const e=evById(x.ev);return !x.date||((e&&e.end_date)||x.date)>=TODAY}); /* 已過日期的不顯示；跨日活動到最後一天為止 */
-    dlg('我的報名','<h3>'+esc(r.me.name)+' 建築師'+(r.me.office?'<span style="font-size:15px;font-weight:500">（'+esc(r.me.office)+'）</span>':'')+'</h3>'+
+    dlg('我的報名','<h3>'+esc(r.me.name)+' '+ttl(r.me)+(r.me.office?'<span style="font-size:15px;font-weight:500">（'+esc(r.me.office)+'）</span>':'')+'</h3>'+
      '<table class="mine"><tr><th>日期</th><th>活動</th><th>同行／用餐</th><th></th></tr>'+
      (ls.length?ls.map(x=>{const e=evById(x.ev);return '<tr><td class="num">'+(x.date?roc(x.date)+(x.time?'<br>'+x.time:''):'')+'</td><td>'+(e?'<a href="#" onclick="openEv(\''+esc(x.ev)+'\');return false">'+esc(x.title)+'</a>':esc(x.title))+(x.city?tagCity(x):'')+(x.wait?'<span class="tag" style="background:#FFF2CC;border:1px dashed var(--line)">候補中</span>':'')+(x.note?'<br>備註：'+esc(x.note):'')+'</td><td>'+n0(x.extra)+' 人'+(x.diet?'<br>'+esc(x.diet):'')+'</td><td>'+(e?'<a class="btn" href="'+gcal(e)+'" target="_blank" rel="noopener">Google 行事曆</a> ':'')+(x.date>=TODAY?(canCancel(e,x.wait)?'<button class="btn" onclick="cancelSign(\''+esc(x.ev)+'\',\'mine\')">取消</button>':'<span style="font-size:14px">不能自行取消，請洽幹部</span>'):'')+'</td></tr>'}).join(''):'<tr><td colspan="4">目前沒有報名</td></tr>')+
      '</table><div class="hint">要改同行人數或備註，到活動上按「修改報名」。</div>'+
