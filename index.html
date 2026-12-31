@@ -44,6 +44,9 @@ table.tblock{margin-left:auto;border-collapse:collapse;font-size:13px;min-width:
 table.tblock td{border:1.2px solid var(--line);padding:3px 9px;line-height:1.35}
 table.tblock td.k{background:var(--b-公會);color:var(--br2);font-weight:700;letter-spacing:.15em;width:56px;font-size:12px}
 table.tblock td.v{font-weight:500}
+.ml{display:inline-block;margin-left:5px;padding:0 5px;font-size:12px;line-height:1.5;border:1px solid var(--line);background:#F3EADF;color:#1f1a14}
+.ml.v{background:#DDEBD8;border-color:#5E7D4F}
+.mlsum{margin:6px 0 2px;font-weight:700}
 table.tblock .trial{display:inline-block;background:var(--br);color:#fff;font-size:11px;padding:0 6px;margin-left:6px;letter-spacing:.1em}
 nav.bar{max-width:1160px;margin:0 auto;padding:0 18px 14px;display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1.5px solid var(--br);background:var(--sheet);color:var(--br2);padding:7px 15px;border-radius:2px;font-size:15px;cursor:pointer;font-family:inherit;letter-spacing:.06em;text-decoration:none;display:inline-flex;align-items:center;gap:6px;line-height:1.4}
@@ -648,11 +651,18 @@ function cancelSign(id,from){
     if(from==='mine')queryMine(); else openEv(id);
   });
 }
+/* 葷素：讓會員核對自己的報名；一筆裡有葷有素時分開寫人數 */
+function mealTag(x){return !x.d?'':'<span class="ml'+(x.d==='素'||x.v?' v':'')+'">'+(x.v?'葷'+(1+x.x-x.v)+' 素'+x.v:esc(x.d))+'</span>'}
+function mealSum(A){
+  const s={葷:0,素:0,不用餐:0}; let any=0;
+  A.forEach(x=>{if(s[x.d]==null)return;any=1;const v=x.d==='葷'?(x.v||0):0;s[x.d]+=1+x.x-v;s.素+=v});
+  return any?'<div class="mlsum">用餐：葷 '+s.葷+' 人、素 '+s.素+' 人'+(s.不用餐?'、不用餐 '+s.不用餐+' 人':'')+'</div>':'';
+}
 function namesHtml(id){
   const L=SIGNUPS[id]||[], me=getMe();
   const A=L.filter(x=>!x.w), W=L.filter(x=>x.w);
-  const nm=x=>'<span class="nm'+(x.w?' w':'')+(me&&me.name===x.n&&!x.g?' me':'')+'">'+esc(x.n)+(x.g?'（來賓）':'')+(x.x?'＋'+x.x:'')+'</span>';
-  return (A.length?'<div class="names">'+A.map(nm).join('')+'</div>':'')+(W.length?'<div class="names"><span style="align-self:center">候補：</span>'+W.map(nm).join('')+'</div>':'');
+  const nm=x=>'<span class="nm'+(x.w?' w':'')+(me&&me.name===x.n&&!x.g?' me':'')+'">'+esc(x.n)+(x.g?'（來賓）':'')+(x.x?'＋'+x.x:'')+mealTag(x)+'</span>';
+  return mealSum(A)+(A.length?'<div class="names">'+A.map(nm).join('')+'</div>':'')+(W.length?'<div class="names"><span style="align-self:center">候補：</span>'+W.map(nm).join('')+'</div>':'');
 }
 
 /* ── 加到 Google 行事曆 ── */

@@ -57,6 +57,13 @@ function doGet(e) {
   return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON);
 }
 
+/** 一筆報名裡吃素的人數：選「素」＝全部；選「葷」但備註寫「N 位素食」＝其中 N 位 */
+function 素食數_(餐, 備註, 人數) {
+  if (餐 === '素') return 人數;
+  const m = 餐 === '葷' && 字_(備註).match(/(\d+)\s*位素食/);
+  return m ? Math.min(人數, +m[1]) : 0;
+}
+
 function 讀資料_() {
   const ss = 試算表_();
   const sh = ss.getSheetByName('活動');
@@ -97,7 +104,7 @@ function 讀資料_() {
   }
   events.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
 
-  // 報名人數與名單（公開姓名、同行人數、是否候補；不公開編號、電話、用餐、備註）
+  // 報名人數與名單（公開姓名、同行人數、是否候補；葷素自 2026-12-31 起公開，供會員核對；不公開編號、電話、備註）
   const counts = {}, signups = {};
   const rs = ss.getSheetByName('報名');
   if (rs && rs.getLastRow() > 1) {
@@ -107,6 +114,9 @@ function 讀資料_() {
       if (st === '取消' || !id) return;
       const x = parseInt(r[5], 10) || 0, s = { n: 字_(r[3]), x };
       if (字_(r[1]) === '來賓') s.g = 1;
+      const 餐 = 字_(r[6]), 素 = 素食數_(餐, r[7], 1 + x);
+      if (餐) s.d = 餐;
+      if (餐 === '葷' && 素) s.v = 素;
       if (st === '候補') s.w = 1; else counts[id] = (counts[id] || 0) + 1 + x;
       (signups[id] = signups[id] || []).push(s);
     });
@@ -552,7 +562,8 @@ function 名單資料(id) {
       kind: 字_(r[1]) === '來賓' ? '來賓' : (字_(r[1]) === '代報' ? '會員（代報）' : '會員'), phone: 字_(r[12]) };
     if (字_(r[8]) === '候補') { wait.push(o); return; }
     rows.push(o); st.本人++; st.同行 += x;
-    st[d && st[d] != null ? d : '未填'] += 1 + x;
+    const 素 = d === '葷' ? 素食數_(d, r[7], 1 + x) : 0;
+    st[d && st[d] != null ? d : '未填'] += 1 + x - 素; st.素 += 素;
   });
   const 總 = st.本人 + st.同行;
   let txt = '【' + ev.title + '】報名名單\n日期：' + ev.date.replace(/-/g, '/') + (ev.time ? ' ' + ev.time : '') + (ev.place ? '\n地點：' + ev.place : '') +
@@ -801,25 +812,38 @@ function 測試推播_(b) {
   if (n >= 3) return { ok: false, error: '測試太多次了，請 10 分鐘後再試' };
   c.put(key, String(n + 1), 600);
   const m = 早報通知內容_(今天_());
-  const r = 發推播_(token, '（測試）' + m.title, m.body);
+  const r = 發推播_(token, '（測試）' + m.title, m.body, 'hcaa-test-' + Date.now());
   sh.getRange(row, 7, 1, 2).setValues([[new Date(), r.ok ? '成功（測試）' : (r.gone ? '失效：' : '失敗：') + r.error]]);
   if (r.gone) sh.getRange(row, 5).setValue('失效');
   return r.ok ? { ok: true } : { ok: false, error: r.gone ? '這支裝置的訂閱已失效，請先「取消訂閱」再重新「開啟通知」' : '通知服務暫時無法傳送，請稍後再試' };
 }
 
-/** 呼叫 FCM 發一則通知；識別碼失效時 gone = true */
-function 發推播_(token, title, body) {
+/** 呼叫 FCM 發一則通知；識別碼失效時 gone = true
+ * 2026-12-21 改：①tag 每則不同（早報用日期），新通知不會把手機上前一則「靜靜換掉」而不響不跳；
+ * ②標成緊急（Urgency: high），iPhone 省電時也準時送；12 小時內送不到就不送（過時的早報沒用）；
+ * ③連線錯誤、通知服務忙碌（429、5xx）自動重試，最多 3 次 */
+function 發推播_(token, title, body, tag) {
   if (!推播專案 || 推播專案.indexOf('__') === 0) return { ok: false, error: '通知功能尚未設定' };
   const msg = { message: { token, notification: { title, body },
-    webpush: { notification: { icon: 網頁網址 + 'icons/icon-192.png', tag: 'hcaa-daily' }, fcm_options: { link: 網頁網址 } } } };
-  const res = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + 推播專案 + '/messages:send', {
-    method: 'post', contentType: 'application/json', payload: JSON.stringify(msg), muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'x-goog-user-project': 推播專案 } });
-  const code = res.getResponseCode(), txt = res.getContentText();
-  if (code === 200) return { ok: true };
+    webpush: { headers: { Urgency: 'high', TTL: '43200' },
+      notification: { icon: 網頁網址 + 'icons/icon-192.png', tag: tag || ('hcaa-' + Date.now()), renotify: true },
+      fcm_options: { link: 網頁網址 } } } };
+  let code = 0, txt = '';
+  for (let i = 0; i < 3; i++) {
+    if (i) Utilities.sleep(i * 3000);
+    try {
+      const res = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + 推播專案 + '/messages:send', {
+        method: 'post', contentType: 'application/json', payload: JSON.stringify(msg), muteHttpExceptions: true,
+        headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'x-goog-user-project': 推播專案 } });
+      code = res.getResponseCode(); txt = res.getContentText();
+    } catch (e) { code = 0; txt = String(e && e.message || e); }
+    if (code === 200) return { ok: true };
+    if (code && code !== 429 && code < 500) break;   // 識別碼失效、格式錯誤這類，重試也不會好
+  }
   const gone = code === 404 || /UNREGISTERED|not a valid FCM registration token/i.test(txt);
   return { ok: false, gone, code, error: code + ' ' + txt.replace(/\s+/g, ' ').slice(0, 250) };
 }
+function 短碼_(token) { return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token)).slice(0, 12); }
 
 /** 通知內容：標題＝日期；內文＝今天、7 天內、快到期（與網頁早報同一套規則） */
 function 早報通知內容_(t) {
@@ -865,6 +889,8 @@ function 授權推播() {
  * 所以每天 7 點多先跑「安排今天早報」，由它排一個今天 8:00 整的單次排程，到點發送 */
 const 早報對象 = '幹部';   // '幹部'＝只發給「幹部」分頁啟用的人（試用期）；'全體'＝所有訂閱的會員
 const 早報時刻 = '08:00';
+const 補發時刻 = '08:20';   // 2026-12-21 加：8:00 沒送成功的裝置（或 8:00 排程沒跑），8:20 再送一次；已成功的不重送
+const 早報排程函式 = ['安排今天早報', '每日早報推播', '補發早報'];
 
 function 啟用每日早報() {
   ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
@@ -888,14 +914,15 @@ function 停用每日早報() {
   try { SpreadsheetApp.getUi().alert('已停用每天早報。要再開始，按「啟用每天早上 8 點早報」。'); } catch (e) {}
 }
 function 清除早報排程_() {
-  ScriptApp.getProjectTriggers().forEach(g => { if (['安排今天早報', '每日早報推播'].indexOf(g.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(g); });
+  ScriptApp.getProjectTriggers().forEach(g => { if (早報排程函式.indexOf(g.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(g); });
 }
-/** 每天 7 點多執行：排今天 8:00 整的發送（觸發器呼叫，名稱不可加底線） */
+/** 每天 7 點多執行：排今天 8:00 整的發送與 8:20 的補發（觸發器呼叫，名稱不可加底線） */
 function 安排今天早報() {
-  ScriptApp.getProjectTriggers().forEach(g => { if (g.getHandlerFunction() === '每日早報推播') ScriptApp.deleteTrigger(g); });
+  ScriptApp.getProjectTriggers().forEach(g => { if (['每日早報推播', '補發早報'].indexOf(g.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(g); });
   const 休 = 不發早報原因_(今天_());
   if (休) { 記錄_('推播訂閱', '每日早報 ' + 今天_().slice(5).replace('-', '/') + '：' + 休 + '，不發', '自動排程'); return; }
-  const at = new Date(今天_() + 'T' + 早報時刻 + ':00+08:00');
+  const at = new Date(今天_() + 'T' + 早報時刻 + ':00+08:00'), at2 = new Date(今天_() + 'T' + 補發時刻 + ':00+08:00');
+  if (at2.getTime() - Date.now() >= 60 * 1000) ScriptApp.newTrigger('補發早報').timeBased().at(at2).create();
   if (at.getTime() - Date.now() < 60 * 1000) return 每日早報推播();   // 已經過 8 點（或剩不到 1 分鐘）就直接發
   ScriptApp.newTrigger('每日早報推播').timeBased().at(at).create();
 }
@@ -931,23 +958,33 @@ function 早報名單_() {
   return sh.getRange(2, 1, last - 1, 5).getValues().map((r, i) => ({ row: i + 2, token: 字_(r[0]), no: 編號_(r[1]), name: 字_(r[2]), st: 字_(r[4]) }))
     .filter(x => x.st === '訂閱' && 合法識別碼_(x.token) && (!ok || ok.indexOf(x.no) >= 0) && !seen[x.token] && (seen[x.token] = 1));
 }
-/** 8:00 執行：發今天的早報；同一天只發一次 */
-function 每日早報推播() {
+/** 8:00 執行：發今天的早報 */
+function 每日早報推播() { return 發早報_(false); }
+/** 8:20 執行：8:00 沒送成功的裝置再送一次（8:00 排程沒跑時，這裡會全部送） */
+function 補發早報() { return 發早報_(true); }
+/** 每支裝置每天只送成功一次：成功的裝置記在指令碼屬性「早報成功」（日期＋裝置短碼），重跑不會重複送 */
+function 發早報_(補發) {
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     const t = 今天_(), P = PropertiesService.getScriptProperties();
-    if (P.getProperty('早報已發') === t) return '今天已發過';
-    if (不發早報原因_(t)) return '今天' + 不發早報原因_(t) + '，不發';
-    P.setProperty('早報已發', t);
-    const m = 早報通知內容_(t), sh = 訂閱表_(), 名單 = 早報名單_();
-    let 成功 = 0, 失敗 = 0;
+    const 休 = 不發早報原因_(t);
+    if (休) return '今天' + 休 + '，不發';
+    let 已發 = {};
+    try { const o = JSON.parse(P.getProperty('早報成功') || '{}'); if (o.d === t) 已發 = o.k || {}; } catch (e) {}
+    if (!Object.keys(已發).length && P.getProperty('早報已發') === t) return '今天已發過';   // 2026-12-21 改版前的舊程式已經發過
+    const 名單 = 早報名單_().filter(x => !已發[短碼_(x.token)]);
+    if (!名單.length) return '今天的早報都已送成功';
+    const m = 早報通知內容_(t), sh = 訂閱表_();
+    let 成功 = 0; const 錯 = [];
     名單.forEach(x => {
-      const r = 發推播_(x.token, m.title, m.body);
+      const r = 發推播_(x.token, m.title, m.body, 'hcaa-daily-' + t);
       sh.getRange(x.row, 7, 1, 2).setValues([[new Date(), r.ok ? '成功（早報）' : (r.gone ? '失效：' : '失敗：') + r.error]]);
       if (r.gone) sh.getRange(x.row, 5).setValue('失效');
-      r.ok ? 成功++ : 失敗++;
+      if (r.ok) { 成功++; 已發[短碼_(x.token)] = 1; } else 錯.push((x.name || '未登入會員') + (r.gone ? '（訂閱已失效，要重新開啟通知）' : '（' + (r.code || '連線錯誤') + '）'));
     });
-    const s = '每日早報 ' + t.slice(5).replace('-', '/') + '：發送 ' + 名單.length + ' 支裝置，成功 ' + 成功 + (失敗 ? '、失敗 ' + 失敗 : '');
+    P.setProperty('早報成功', JSON.stringify({ d: t, k: 已發 }));
+    const s = (補發 ? '補發早報 ' : '每日早報 ') + t.slice(5).replace('-', '/') + '：發送 ' + 名單.length + ' 支裝置，成功 ' + 成功 +
+      (錯.length ? '、失敗 ' + 錯.length + '：' + 錯.join('、') + (補發 ? '' : '；' + 補發時刻 + ' 會再補發') : '');
     記錄_('推播訂閱', s, '自動排程');
     return s;
   } finally { lock.releaseLock(); }
